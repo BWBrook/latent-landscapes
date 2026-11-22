@@ -4,6 +4,10 @@ import copy
 import importlib
 import json
 import math
+import os
+import signal
+import subprocess
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -232,6 +236,37 @@ def test_anchor_replay_uses_existing_pointwise_tolerance(audit: Any) -> None:
     assert any("0.01 W" in failure for failure in failures)
 
 
+def test_reduced_root_window_uses_fitter_resolution_and_preserves_old_rule(
+    audit: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class ResolutionObserved(Exception):
+        pass
+
+    def record_resolution(*args: Any, xtol: float) -> None:
+        assert xtol == audit.REDUCED_ROOT_XTOL
+        raise ResolutionObserved
+
+    monkeypatch.setattr(audit.fit, "refine_level_set", record_resolution)
+    family = SimpleNamespace(fit_free=lambda: None, refine_peaks=lambda: None, points={}, w=None)
+    with pytest.raises(ResolutionObserved):
+        audit.fit.ReducedFamily.run(family, [], (2.71,))
+
+    item = evidence(audit, "lean")
+    for name in ("constant", "exposure"):
+        level = audit.view_of(item.receipt, name)["level_sets"][0]
+        root = level["roots_log_h"][0]
+        boundary = root - 2 * audit.REDUCED_ROOT_XTOL
+        for x, residual, old, new in (
+            (root, 0.004, True, True),
+            (boundary, -0.004, False, True),
+            (math.nextafter(boundary, -math.inf), -0.004, False, False),
+            (boundary, -0.011, False, False),
+            (boundary, 1.0, True, True),
+        ):
+            result = audit.membership_checks(item, name, x, level["cutoff"] + residual)[0]
+            assert (result["old_rule_passed"], result["passed"]) == (old, new)
+
+
 @pytest.mark.parametrize("bank", [False, True])
 def test_exact_anchor_union_normalises_independent_score_offsets(
     audit: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bank: bool
@@ -244,11 +279,11 @@ def test_exact_anchor_union_normalises_independent_score_offsets(
 
     class Probe:
         def __init__(self, item: Any, output: Path):
-            self.item = item
+            self.evidence = item
 
         def evaluate(self, name: str, x: float, budget: int) -> dict[str, Any]:
-            calls.append((self.item.sha256, name, x))
-            maximum = audit.view_of(self.item.receipt, name)["free"]["criterion"]
+            calls.append((self.evidence.sha256, name, x))
+            maximum = audit.view_of(self.evidence.receipt, name)["free"]["criterion"]
             return {
                 "criterion": maximum - (x - 1.5) ** 2,
                 "eligible": True,
@@ -410,6 +445,146 @@ def test_tight_probe_preserves_its_original_parameter_start(audit: Any) -> None:
     starts = search.neighbours(1.0, "sigma_zero", True)
     assert starts[0][0] == -5.0
     assert {-5.0, -6.0, -7.0} <= {start[0] for start in starts}
+
+
+def run_pair_restart_fixture(directory: Path, segment: str) -> None:
+    """Run the real two-sided optimizer on a small three-site synthetic objective."""
+    test_file = Path(__file__).resolve()
+    sys.path[:0] = [str(test_file.parents[1] / "scripts"), str(test_file.parent)]
+    small_criterion = importlib.import_module("test_fit_dataset").small_criterion
+    audit = importlib.import_module("audit_sprint2_pair")
+
+    left, right = evidence(audit, "dense"), evidence(audit, "lean")
+    for item in (left, right):
+        item.search.update(free={}, points={})
+        for name in audit.VIEWS:
+            view = audit.view_of(item.receipt, name)
+            view["free"]["h"] = 1.0
+            view["profile"] = [row for row in view["profile"] if row["log_h"] in (0, audit.LOG_MAX)]
+            for level in view["level_sets"]:
+                level.update(roots_log_h=[], roots=[], components=[])
+            if name.startswith("spatial."):
+                tight = str(name == "spatial.tight")
+                item.search["free"][tight] = view["free"]
+                item.search["points"][tight] = [
+                    {"log_h": row["log_h"], **{f: view["free"][f] for f in audit.FAMILIES}}
+                    for row in view["profile"]
+                ]
+            else:
+                for row in view["profile"]:
+                    row["family"] = "sigma_zero"
+
+    out = directory / segment
+    cache = directory / ("reference-cache" if segment == "reference" else "resumed-cache")
+    orig_init = audit.AnchorSearch.__init__
+    orig_evaluate = audit.Probe.evaluate
+
+    def init(self: Any, *args: Any) -> None:
+        orig_init(self, *args)
+        self.criterion = small_criterion(3, h_penalty=True)
+
+    def evaluate(self: Any, name: str, x: float, budget: int) -> Any:
+        result = orig_evaluate(self, name, x, budget)
+        with (out / "evaluated").open("a") as stream:
+            stream.write(f"{name}/{self.evidence.sha256}/{x.hex()}\n")
+        if (segment, name, self.evidence.sha256, x) in (
+            ("first", "spatial.tight", right.sha256, 0.0),
+            ("second", "constant", right.sha256, 0.0),
+        ):
+            os.kill(os.getpid(), signal.SIGKILL)
+        return result
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(audit, "load_panel_data", lambda _: (
+            small_criterion(3, h_penalty=True).data, left.receipt["data_identity"]
+        ))
+        patch.setattr(audit.AnchorSearch, "__init__", init)
+        patch.setattr(audit.Probe, "evaluate", evaluate)
+        patch.setattr(audit.Evidence, "verify_unchanged", lambda self: None)
+        patch.setattr(audit.adapter, "_git_identity", lambda _: left.receipt["source"])
+        result = audit.audit_anchors(left, right, "dense_lean", out, cache)
+    assert not result["errors"], result["errors"]
+    audit.write_json(out / "receipt.json", result)
+
+
+def test_pair_resumes_two_sigkills_with_identical_optimizer_results(tmp_path: Path) -> None:
+    worker = (
+        "import runpy,sys; from pathlib import Path; "
+        "runpy.run_path(sys.argv[1])['run_pair_restart_fixture'](Path(sys.argv[2]),sys.argv[3])"
+    )
+    environment = {
+        **os.environ,
+        **dict.fromkeys(("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"), "1"),
+    }
+    for segment, code, prefix in (
+        ("reference", 0, 16),
+        ("first", -signal.SIGKILL, 5),
+        ("second", -signal.SIGKILL, 13),
+        ("resumed", 0, 16),
+    ):
+        result = subprocess.run(
+            [sys.executable, "-c", worker, __file__, str(tmp_path), segment],
+            env=environment, capture_output=True, text=True, check=False,
+        )
+        assert result.returncode == code, result.stderr
+        name = "reference-cache" if segment == "reference" else "resumed-cache"
+        assert len(list((tmp_path / name / "calls").glob("*.json"))) == prefix
+
+    def scientific(segment: str) -> dict[str, Any]:
+        receipt = json.loads((tmp_path / segment / "receipt.json").read_text())
+        assert receipt.pop("checkpoint")["reused_calls"] == (0 if segment == "reference" else 13)
+        for group in receipt["views"].values():
+            assert all(t["calls"] == 2 for t in group.pop("timing").values())
+            for row in group["rows"]:
+                for label in ("left", "right"):
+                    assert row[label].pop("probe_seconds") >= 0
+        return receipt
+
+    assert scientific("reference") == scientific("resumed")
+    expected = (tmp_path / "reference/evaluated").read_text().splitlines()
+    for segment, start, end in (("first", 0, 6), ("second", 5, 14), ("resumed", 13, 16)):
+        assert (tmp_path / segment / "evaluated").read_text().splitlines() == expected[start:end]
+    for record in (tmp_path / "reference-cache/calls").glob("*.json"):
+        resumed = tmp_path / "resumed-cache/calls" / record.name
+        assert json.loads(record.read_text())["payload"]["state"] == (
+            json.loads(resumed.read_text())["payload"]["state"]
+        )
+
+
+def test_pair_journal_retries_execution_errors_and_refuses_a_changed_prefix(
+    audit: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    left, right = evidence(audit, "dense"), evidence(audit, "lean")
+    cache = tmp_path / "calls"
+    args = (cache, left, right, "dense_lean", {"constant": [0.0, 1.0]})
+    point = {"fit": {}, "failures": [], "probe_seconds": 0.123}
+    probe = SimpleNamespace(warm_points=lambda _: {0.0: {"parameters": [1.5]}})
+    results = iter([point, {"error": {"status": "execution_error"}}, point])
+    monkeypatch.setattr(audit, "probe_anchor", lambda *unused: next(results))
+    monkeypatch.setattr(audit.adapter, "_git_identity", lambda _: left.receipt["source"])
+    with audit.pair_journal(*args) as journal:
+        assert journal.step(probe, "constant", 0.0, 2, "a") == point
+        assert journal.step(probe, "constant", 0.0, 2, "b")["error"]
+        assert journal.index == 1
+
+    with monkeypatch.context() as changed:
+        changed.setattr(right, "sha256", "another-receipt")
+        with pytest.raises(audit.CheckpointError, match="differs"), audit.pair_journal(*args):
+            pass
+    with audit.pair_journal(*args) as journal:
+        assert journal.committed == 1
+        assert journal.step(probe, "constant", 0.0, 2, "a") == point
+        assert journal.step(probe, "constant", 0.0, 2, "b") == point
+        stale = journal.store.load("calls/call-000001")
+        stale["previous_sha256"] = journal.store.identity_sha256
+        journal.store.save("calls/call-000001", stale)
+    with audit.pair_journal(*args) as journal:
+        journal.step(probe, "constant", 0.0, 2, "a")
+        with pytest.raises(audit.CheckpointError, match="predecessor"):
+            journal.step(probe, "constant", 0.0, 2, "b")
+    (cache / "calls/call-000000.json").unlink()
+    with pytest.raises(audit.CheckpointError, match="gap"), audit.pair_journal(*args):
+        pass
 
 
 def test_gradient_sidecar_covers_eight_checks_and_matches_reducer(

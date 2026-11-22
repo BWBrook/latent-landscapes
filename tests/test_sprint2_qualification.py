@@ -227,12 +227,25 @@ def test_exact_union_anchors_required_and_detect_dense_only_discrepancy(reducer:
     assert reducer.compare_receipts(left, right, anchors=sidecar)["status"] == "indeterminate"
 
 
-def test_fewer_than_five_shared_nodes_do_not_pass_even_with_sidecar(reducer: Any) -> None:
+def test_verified_union_supplies_fifth_location(reducer: Any) -> None:
     left, right = receipt(reducer), receipt(reducer)
     right["families"]["constant"]["profile"].pop(2)
-    assert not reducer.compare_receipts(left, right, anchors=anchors(reducer, left, right))[
-        "passed"
-    ]
+    assert reducer.compare_receipts(left, right)["status"] == "indeterminate"
+    sidecar = anchors(reducer, left, right)
+    result = reducer.compare_receipts(left, right, anchors=sidecar)
+    assert result["passed"]
+    assert result["metrics"]["constant"]["shared_nodes"] == 4
+    assert result["metrics"]["constant"]["union_nodes"] == 5
+    sidecar["views"]["constant"]["rows"].pop(2)
+    assert reducer.compare_receipts(left, right, anchors=sidecar)["status"] == "indeterminate"
+
+
+def test_verified_union_still_requires_five_locations(reducer: Any) -> None:
+    left, right = receipt(reducer), receipt(reducer)
+    for fit in (left, right):
+        fit["families"]["constant"]["profile"].pop(2)
+    sidecar = anchors(reducer, left, right)
+    assert reducer.compare_receipts(left, right, anchors=sidecar)["status"] == "indeterminate"
 
 
 def test_topology_disagreement_has_no_tangency_waiver(reducer: Any) -> None:

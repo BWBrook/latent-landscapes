@@ -9,10 +9,16 @@ from __future__ import annotations
 
 import argparse
 import copy
+import fcntl
+import inspect
 import json
 import math
 import os
+import platform
+import sys
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
@@ -20,11 +26,15 @@ from typing import Any, cast
 import benchmark_spatial_profile as adapter
 import fit_dataset as fit
 import numpy as np
+import scipy
+from fit_checkpoints import CheckpointError, FitCheckpoints, digest
 from qualify_spatial_profiles import FAMILIES, LOG_MAX, ROOT, parameters, write_json
 from run_development_profile import frozen_membership_check, load_panel_data
 
 VIEWS = ("spatial.standard", "spatial.tight", "exposure", "constant")
 STEP_SCALES = (1e-4, 3e-5)
+# The frozen ReducedFamily.run supplies this root-finder default explicitly.
+REDUCED_ROOT_XTOL = inspect.signature(fit.refine_level_set).parameters["xtol"].default
 Json = dict[str, Any]
 
 
@@ -217,6 +227,11 @@ class Probe:
             for name in ("exposure", "constant")
         }
 
+    def warm_points(self, name: str) -> dict[float, Json]:
+        if name.startswith("spatial."):
+            return self.search.points[name == "spatial.tight"]
+        return self.reduced[name].points
+
     def evaluate(self, name: str, x: float, budget: int) -> Json:
         if name.startswith("spatial."):
             tight = name == "spatial.tight"
@@ -261,14 +276,21 @@ def membership_checks(evidence: Evidence, name: str, x: float, w: float) -> list
     for level in view["level_sets"]:
         inside = any(c["lower_log_h"] <= x <= c["upper_log_h"] for c in level["components"])
         root = x in level["roots_log_h"]
+        near_root = any(
+            r - 2 * REDUCED_ROOT_XTOL <= x <= r + 2 * REDUCED_ROOT_XTOL
+            for r in level["roots_log_h"]
+        )
         residual = w - level["cutoff"]
+        agrees = inside == (residual <= 0.0)
         checks.append(
             {
                 "cutoff": level["cutoff"],
                 "inside_frozen_set": inside,
                 "residual": residual,
                 "at_recorded_root": root,
-                "passed": (root and abs(residual) <= 0.01) or inside == (residual <= 0.0),
+                "within_root_window": near_root,
+                "old_rule_passed": agrees or (root and abs(residual) <= 0.01),
+                "passed": agrees or (near_root and abs(residual) <= 0.01),
             }
         )
     return checks
@@ -330,7 +352,110 @@ def status_of(result: Json) -> str:
     return "scientific_failure" if result["failures"] or result["errors"] else "available"
 
 
-def audit_anchors(left: Evidence, right: Evidence, kind: str, output: Path) -> Json:
+def producer_identity() -> Json:
+    path = Path(__file__).resolve()
+    return {
+        "path": str(path),
+        "sha256": adapter.sha256_file(path),
+        "source": adapter._git_identity(path.parents[1]),
+        "numerical_source": adapter._git_identity(ROOT),
+    }
+
+
+def probe_anchor(probe: Probe, name: str, x: float, budget: int, stage: str) -> Json:
+    started = time.perf_counter()
+    try:
+        raw = probe.evaluate(name, x, budget)
+        point, _ = anchor_record(probe.evidence, name, x, raw)
+    except Exception as error:
+        point = {"eligible": False, "error": error_record(stage, error, numerical=True)}
+    point["probe_seconds"] = time.perf_counter() - started
+    return point
+
+
+class PairJournal:
+    """Restore both probes in their original cross-view traversal order."""
+
+    def __init__(self, store: FitCheckpoints, expected_calls: int):
+        self.store = store
+        paths = sorted((store.directory / "calls").glob("call-*.json"))
+        if len(paths) > expected_calls or any(
+            path.name != f"call-{i:06d}.json" for i, path in enumerate(paths)
+        ):
+            raise CheckpointError("pair checkpoint has a gap or exceeds the registered traversal")
+        self.committed = len(paths)
+        self.index = 0
+        self.previous = store.identity_sha256
+
+    def step(self, probe: Probe, name: str, x: float, budget: int, stage: str) -> Json:
+        key = f"calls/call-{self.index:06d}"
+        points = probe.warm_points(name)
+        if self.index < self.committed:
+            saved = self.store.load(key)
+            if (
+                saved is None
+                or saved["stage"] != stage
+                or saved["previous_sha256"] != self.previous
+            ):
+                raise CheckpointError("pair checkpoint does not follow its recorded predecessor")
+            if saved["state"] is not None:
+                points[x] = saved["state"]
+            point = saved["point"]
+        else:
+            point = probe_anchor(probe, name, x, budget, stage)
+            if point.get("error", {}).get("status") == "execution_error":
+                return point
+            saved = {
+                "stage": stage,
+                "previous_sha256": self.previous,
+                "point": point,
+                "state": points.get(x),
+            }
+            self.store.save(key, saved)
+        self.previous = digest(saved)
+        self.index += 1
+        return cast(Json, point)
+
+
+@contextmanager
+def pair_journal(
+    directory: Path | None,
+    left: Evidence,
+    right: Evidence,
+    kind: str,
+    nodes: dict[str, list[float]],
+) -> Iterator[PairJournal | None]:
+    if directory is None:
+        yield None
+        return
+    identity = {
+        "kind": kind,
+        "left": left.identity(),
+        "right": right.identity(),
+        "producer": producer_identity(),
+        "ordered_views_and_nodes_sha256": digest([[name, xs] for name, xs in nodes.items()]),
+        "python": sys.version,
+        "python_executable_sha256": adapter.sha256_file(Path(sys.executable)),
+        "numpy": np.__version__,
+        "scipy": scipy.__version__,
+        "platform": platform.platform(),
+        "threads": {name: os.environ.get(name) for name in fit.THREAD_ENVIRONMENT},
+        "runtime_sif_sha256": os.environ.get("LL_RUNTIME_SIF_SHA256"),
+    }
+    directory.parent.mkdir(parents=True, exist_ok=True)
+    with directory.with_name(directory.name + ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        header = directory / "identity.json"
+        header_tmp = header.with_suffix(".json.tmp")
+        if not header.exists() and header_tmp.is_file():
+            header_tmp.unlink()
+        store = FitCheckpoints(directory, identity, resume=header.exists())
+        yield PairJournal(store, 2 * sum(map(len, nodes.values())))
+
+
+def audit_anchors(
+    left: Evidence, right: Evidence, kind: str, output: Path, checkpoint_dir: Path | None = None
+) -> Json:
     verify_pair(left, right, kind)
     result: Json = {
         "schema": "sprint2-common-anchors-v1",
@@ -343,32 +468,49 @@ def audit_anchors(left: Evidence, right: Evidence, kind: str, output: Path) -> J
         "errors": [],
         "failures": [],
     }
-    probes = {"left": Probe(left, output / "left"), "right": Probe(right, output / "right")}
-    for name in VIEWS:
-        nodes = sorted(
+    all_nodes = {
+        name: sorted(
             required_nodes(view_of(left.receipt, name))
             | required_nodes(view_of(right.receipt, name))
         )
-        rows: list[Json] = []
-        result["views"][name] = {
-            "frozen_free_criteria": {
-                "left": finite(view_of(left.receipt, name)["free"]["criterion"]),
-                "right": finite(view_of(right.receipt, name)["free"]["criterion"]),
-            },
-            "rows": rows,
-        }
-        for x in nodes:
-            row: Json = {"log_h": x}
-            rows.append(row)
-            for label, evidence in (("left", left), ("right", right)):
-                stage = f"{name}/{label}/{x.hex()}"
-                try:
-                    raw = probes[label].evaluate(name, x, len(nodes))
-                    row[label], failures = anchor_record(evidence, name, x, raw)
-                    result["failures"].extend(f"{stage}: {failure}" for failure in failures)
-                except Exception as error:
-                    result["errors"].append(error_record(stage, error, numerical=True))
-                    row[label] = {"eligible": False, "error": result["errors"][-1]}
+        for name in VIEWS
+    }
+    with pair_journal(checkpoint_dir, left, right, kind, all_nodes) as journal:
+        probes = {"left": Probe(left, output / "left"), "right": Probe(right, output / "right")}
+        for name, nodes in all_nodes.items():
+            rows: list[Json] = []
+            timing = {label: {"seconds": 0.0, "calls": 0} for label in probes}
+            result["views"][name] = {
+                "frozen_free_criteria": {
+                    "left": finite(view_of(left.receipt, name)["free"]["criterion"]),
+                    "right": finite(view_of(right.receipt, name)["free"]["criterion"]),
+                },
+                "rows": rows,
+                "timing": timing,
+            }
+            for x in nodes:
+                row: Json = {"log_h": x}
+                rows.append(row)
+                for label, probe in probes.items():
+                    stage = f"{name}/{label}/{x.hex()}"
+                    call = probe_anchor if journal is None else journal.step
+                    point = call(probe, name, x, len(nodes), stage)
+                    row[label] = point
+                    timing[label]["calls"] += 1
+                    timing[label]["seconds"] += point["probe_seconds"]
+                    result["failures"].extend(f"{stage}: {f}" for f in point.get("failures", []))
+                    if error := point.get("error"):
+                        result["errors"].append(error)
+                        if journal is not None and error["status"] == "execution_error":
+                            result["status"] = "execution_error"
+                            return result
+        if journal is not None:
+            result["checkpoint"] = {
+                "reused_calls": journal.committed,
+                "committed_calls": journal.index,
+                "identity_sha256": journal.store.identity_sha256,
+                "final_sha256": journal.previous,
+            }
     for label, evidence in (("left", left), ("right", right)):
         try:
             evidence.verify_unchanged()
@@ -485,6 +627,7 @@ def main() -> int:
     anchors.add_argument("--kind", choices=("dense_lean", "independent_bank"), required=True)
     anchors.add_argument("--left-receipt", type=Path, required=True)
     anchors.add_argument("--right-receipt", type=Path, required=True)
+    anchors.add_argument("--checkpoint-dir", type=Path)
     gradients = commands.add_parser("gradients")
     gradients.add_argument("--dense-receipt", type=Path, required=True)
     gradients.add_argument("--lean-receipt", type=Path, required=True)
@@ -505,6 +648,7 @@ def main() -> int:
                 Evidence.load(args.right_receipt),
                 args.kind,
                 args.output_dir,
+                args.checkpoint_dir,
             )
         else:
             result = audit_gradients(
@@ -513,11 +657,7 @@ def main() -> int:
     except Exception as error:
         result = {"schema": schema, "errors": [error_record("setup", error)], "failures": []}
         result["status"] = status_of(result)
-    result["producer"] = {
-        "path": str(Path(__file__).resolve()),
-        "sha256": adapter.sha256_file(Path(__file__)),
-        "source": adapter._git_identity(ROOT),
-    }
+    result["producer"] = producer_identity()
     result["elapsed_seconds"] = time.perf_counter() - started
     write_json(args.output_dir / "receipt.json", result)
     print(json.dumps({"schema": result["schema"], "status": result["status"]}))

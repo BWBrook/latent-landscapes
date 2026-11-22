@@ -157,11 +157,11 @@ def comparison_nodes(
 ) -> tuple[list[float], dict[float, Json], dict[float, Json], int]:
     lp, rp = profile_of(left), profile_of(right)
     shared = lp.keys() & rp.keys()
-    if len(shared) < 5 or not {0.0, LOG_MAX} <= shared:
-        raise ValueError("fewer than five exact shared nodes or shared endpoints absent")
     wanted = required_nodes(left, lp) | required_nodes(right, rp)
     output: list[dict[float, Json]] = []
     if sidecar is None:
+        if len(shared) < 5 or not {0.0, LOG_MAX} <= shared:
+            raise ValueError("fewer than five exact shared nodes or shared endpoints absent")
         if set(lp) != set(rp) or not wanted <= lp.keys():
             raise ValueError("union common-anchor evidence required")
         for points in (lp, rp):
@@ -176,6 +176,8 @@ def comparison_nodes(
         by_x = {finite(row["log_h"]): row for row in rows}
         if len(by_x) != len(rows) or set(by_x) != wanted:
             raise ValueError("common anchors must be the exact union, with no duplicates")
+        if len(by_x) < 5 or not {0.0, LOG_MAX} <= by_x.keys():
+            raise ValueError("paired union needs five locations including both domain endpoints")
         for label, original, full in (("left", lp, left), ("right", rp, right)):
             values: dict[float, Json] = {}
             for x, row in by_x.items():

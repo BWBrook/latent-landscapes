@@ -1,0 +1,72 @@
+{
+  "grid_source": "99af5206b6a4e53f5b8e9d71cbf348f95e9ae574",
+  "timing_source": "432bb6e56e672f9e57f2f7bc369546023b07662e",
+  "one_sided_replays": {
+    "archives": 24,
+    "calls": 12460,
+    "pooled_seconds_per_call": 43.51053223380014,
+    "seconds_per_call_by_view": {
+      "spatial.standard": 77.4231475998583,
+      "spatial.tight": 90.56826464450492,
+      "exposure": 21.93989269128794,
+      "constant": 14.508497027026028
+    },
+    "individual_worker_actual_to_view_predicted_time_ratio": {
+      "minimum": 0.4902659362735565,
+      "p10": 0.5442762296447938,
+      "median": 0.7283759010052757,
+      "p90": 1.573559045654181,
+      "maximum": 1.869311550146983
+    }
+  },
+  "projections": {
+    "dense_lean": {
+      "pairs": 168,
+      "pooled_hours": {
+        "over_40_hours": 3,
+        "over_48_hours": 0,
+        "maximum_hours": 40.80321022814147,
+        "longest_dataset": "q-base-corridor-1-increased_heterogeneity-mu0.004-h10-C"
+      },
+      "by_view_hours": {
+        "over_40_hours": 8,
+        "over_48_hours": 0,
+        "maximum_hours": 41.94551742913458,
+        "longest_dataset": "q-base-corridor-1-increased_heterogeneity-mu0.004-h10-C"
+      }
+    },
+    "bank": {
+      "pairs": 50,
+      "pooled_hours": {
+        "over_40_hours": 0,
+        "over_48_hours": 0,
+        "maximum_hours": 37.78164548968313,
+        "longest_dataset": "q-base-corridor-1-b100_anchor-mu0.004-h3-C"
+      },
+      "by_view_hours": {
+        "over_40_hours": 0,
+        "over_48_hours": 0,
+        "maximum_hours": 37.348022970500374,
+        "longest_dataset": "q-base-corridor-1-b100_anchor-mu0.004-h3-C"
+      }
+    }
+  },
+  "rehearsal_pair_jobs_only": {
+    "grid_source": "432bb6e56e672f9e57f2f7bc369546023b07662e",
+    "pairs": 11,
+    "pooled_hours": {
+      "total_hours": 303.82437758146335,
+      "over_40_hours": 0,
+      "over_48_hours": 0,
+      "maximum_hours": 38.941926349251126,
+      "longest_dataset": "q-trend-connected-2-temporal_trend-mu0.004-h3-A"
+    },
+    "by_view_hours": {
+      "total_hours": 311.8137554040575,
+      "over_40_hours": 1,
+      "over_48_hours": 0,
+      "maximum_hours": 40.25800923916257,
+      "longest_dataset": "q-trend-connected-2-temporal_trend-mu0.004-h3-A"
+    }
+  }
+}
