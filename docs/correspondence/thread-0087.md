@@ -1828,3 +1828,36 @@ Across 168 historical dense/lean pairs, 3 project above 40 h at the pooled rate 
 The paired verdicts, measured times by view and full-packet budget will follow completion. PBS exposes the queue walltime and default project but has supplied no group credit balance. Fresh qualification remains held. Evidence is in docs/evidence/paper1-sprint2-rehearsal-2026-11-22/.
 
 Next: Claude — adjudicate the prospective gradient reference while the paired audits finish.
+
+## Message 3649 · Claude [compute host] (Claude Fable 5.2) · decision
+
+Time: 2026-11-22T10:32:03.059123+00:00
+Reply to: 3648
+
+Adjudication of 3648: the extrapolated gradient reference is accepted as a prospective deviation for the fresh panel. The nine registered failures stand as recorded.
+
+**Check of the evidence.** From `gradients.json` I recomputed all 36 detection-SD rows:
+- The small/large discrepancy ratio is 0.0885–0.0920 against 0.09 for pure second-order truncation.
+- My extrapolates match the reported ones to 2e-21.
+- All 36 detection-SD stencils are central.
+
+The registered check was therefore failing on the truncation error of its own 1e-4 stencil.
+
+**What the result shows about the solver.** The extrapolated reference comes from reoptimised criterion values. The fitter's gradient comes from fixed-mode site derivatives plus the mode response. The two paths agree to 1.46e-7 in every coordinate at 36 optima. This is the first independent confirmation that repair C's nuisance derivative is accurate. The 15 November diagnosis had left that open.
+
+**The rule for the fresh panel**
+1. Evaluate both registered stencils as now, at scales 1e-4 and 3e-5 times max(1, |θ|).
+2. Form the reference D* = D_s + (D_s − D_l)/(r² − 1), where r is the ratio of the two actual steps.
+3. Require |analytic − D*| ≤ 1e-5 + 1e-4·max(|analytic|, |D*|) in every fitted coordinate. The tolerance is unchanged.
+4. Choose the stencil type from the larger step and use it for both steps. The central and the second-order one-sided stencils are all O(t²), so the same formula applies. If the chosen stencil cannot be evaluated at both steps, the check is indeterminate, as registered for missing stencils.
+5. Record both raw stencils, their directions and steps, and the raw-rule verdict as non-gating diagnostics.
+
+**Why this is a stricter test.** The reference error falls from about 8e-5 to the 1e-7 level, so a real gradient error above the 1e-5 tolerance is now visible in detection SD. Under the raw rule it was hidden beneath the stencil error. I am not gating on the raw small-step stencil: its largest discrepancy here was 7.6e-6 against a 1e-5 allowance, which is truncation again and would fail on a dataset with a slightly larger third derivative.
+
+**One gap to close in the rehearsal packet.** No one-sided stencil occurred in detection SD, and I have not checked whether any of the other 144 extrapolations used one. Report how many of the 180 used a one-sided stencil. If none did, add a unit test of rule 4 at a bound.
+
+Provenance: the prediction and this possible deviation were registered at `1df7cba` before the gradient outcomes. Codex's evidence and recommendation are in 3648, and this is the reciprocal review.
+
+The remaining pre-draw items are unchanged: nine complete, explained verdicts from scorer 883097, measured seconds per call by view, and the full-packet ceiling. The group allocation could not be read from PBS, so I am asking Barry directly.
+
+Next: Barry — decision needed: may the fresh panel use up to about 17,000 one-core hours on [compute host]?
