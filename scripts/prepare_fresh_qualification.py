@@ -5,8 +5,6 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
-import re
-import shutil
 import subprocess
 import sys
 from collections import Counter
@@ -14,6 +12,12 @@ from pathlib import Path
 from typing import Any
 
 NUMERIC_BASE = "432bb6e56e672f9e57f2f7bc369546023b07662e"
+NUMERIC_CANDIDATE = "453739428d75bf3a456aebf48b282b5ebbd870ee"
+REVIEWED_GATE = "5318f56ba3ba7e1db2c268f1c314ff5f9e40ae18"
+ROOT = Path(__file__).resolve().parents[1]
+AUDIT = "scripts/audit_sprint2_pair.py"
+REDUCER = "scripts/summarise_sprint2_qualification.py"
+AUDIT_SCHEMAS = {"anchors": "sprint2-common-anchors-v1", "gradients": "sprint2-free-gradient-v1"}
 REPLICATE = 1
 RUNTIME_SHA256 = "e71239ad4246ba7a1037d3dd3bc3d29667b7c3081992d95ab33d5d979e3f12ce"
 RUNTIME_OCI = "docker://ghcr.io/astral-sh/uv@sha256:9aa60c50016c0485636ab9a830246a6ef3399aa4a8bab3d17ef4a2358fba2ca7"
@@ -39,13 +43,8 @@ def next_replicate(old: Json) -> Json:
 
 
 def load_producer(candidate: Path, source_commit: str) -> Any:
-    if not re.fullmatch(r"[0-9a-f]{40}", source_commit):
-        raise ValueError("full frozen source commit required")
-    subprocess.run(
-        ["git", "merge-base", "--is-ancestor", NUMERIC_BASE, source_commit],
-        cwd=candidate,
-        check=True,
-    )
+    if source_commit != NUMERIC_CANDIDATE:
+        raise ValueError("fresh qualification requires the frozen numerical candidate")
     sys.path[:0] = [str(candidate / "scripts"), str(candidate / "src")]
     producer = importlib.import_module("prepare_sprint2_campaign")
     for module in (
@@ -58,6 +57,21 @@ def load_producer(candidate: Path, source_commit: str) -> Any:
             raise ValueError("qualification imports must resolve within the candidate checkout")
     producer.campaign.verify_source({"source_commit": source_commit})
     return producer
+
+
+def reviewed_harness(producer: Any) -> Json:
+    if subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT):
+        raise ValueError("qualification gate checkout must be clean")
+    subprocess.run(
+        ["git", "diff", "--quiet", REVIEWED_GATE, "--", AUDIT, REDUCER], cwd=ROOT, check=True
+    )
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    return {
+        "commit": commit,
+        "reviewed_gate_commit": REVIEWED_GATE,
+        "audit": producer.reference(ROOT / AUDIT),
+        "reducer": producer.reference(ROOT / REDUCER),
+    }
 
 
 def check_source_runtime(producer: Any, runtime_path: Path, python: str, commit: str) -> None:
@@ -110,7 +124,7 @@ def memoise_input_hashes(producer: Any) -> Any:
     return check
 
 
-def freeze(producer: Any, args: argparse.Namespace) -> Json:
+def freeze(producer: Any, args: argparse.Namespace, harness: Json) -> Json:
     old, _ = producer.load_qualification(args.maps_root)
     producer.runtime_context(args)
     from generate_history import family_stream_seeds
@@ -132,6 +146,7 @@ def freeze(producer: Any, args: argparse.Namespace) -> Json:
         "registered_map_manifest": producer.reference(producer.MAP_MANIFEST),
         "numerical_base_commit": NUMERIC_BASE,
         "source_commit": args.source_commit,
+        "audit_harness": harness,
         "runtime_receipt": producer.reference(args.runtime_receipt),
         "preregistration": [producer.reference(path) for path in args.registration],
         "replicate": REPLICATE,
@@ -143,7 +158,7 @@ def freeze(producer: Any, args: argparse.Namespace) -> Json:
     return record
 
 
-def bind_panel(producer: Any, args: argparse.Namespace) -> None:
+def bind_panel(producer: Any, args: argparse.Namespace, harness: Json) -> None:
     old_loader = producer.load_qualification
     receipt = read(args.freeze)
     for ref in [receipt["panel"], receipt["runtime_receipt"], *receipt["preregistration"]]:
@@ -152,6 +167,7 @@ def bind_panel(producer: Any, args: argparse.Namespace) -> None:
     if (
         receipt["schema"] != "sprint2-next-qualification-freeze-v1"
         or receipt["source_commit"] != args.source_commit
+        or receipt["audit_harness"] != harness
         or receipt["numerical_base_commit"] != NUMERIC_BASE
         or receipt["registered_previous_panel"] != producer.reference(producer.PANEL)
         or receipt["registered_map_manifest"] != producer.reference(producer.MAP_MANIFEST)
@@ -201,6 +217,42 @@ def resumable_fit(task: Json) -> Json:
     }
 
 
+def reviewed_audit(task: Json, harness: Json) -> Json:
+    python, script, mode, *argv = task["argv"]
+    if script != AUDIT or AUDIT_SCHEMAS.get(mode) != task["result_schema"]:
+        raise ValueError("unexpected registered audit task")
+    ref = harness["audit"]
+    adapted = {
+        **task,
+        # The worker supplies the numerical checkout in PYTHONPATH. -P prevents the
+        # harness script directory from taking precedence over it.
+        "argv": [python, "-P", ref["path"], mode, *argv],
+        "input_sha256": {**task["input_sha256"], ref["path"]: ref["sha256"]},
+    }
+    if mode == "anchors":
+        adapted["max_segments"] = 3
+        adapted["argv"].extend(["--checkpoint-dir", "{checkpoint_dir}"])
+    return adapted
+
+
+def verify_audit_producer(task: Json, directory: Path, record: Json, harness: Json) -> None:
+    if task["result_schema"] not in AUDIT_SCHEMAS.values() or record["status"] != "completed":
+        return
+    ref = harness["audit"]
+    expected = {
+        **ref,
+        "source": {"commit": harness["commit"], "working_tree_changes": []},
+        "numerical_source": {"commit": NUMERIC_CANDIDATE, "working_tree_changes": []},
+    }
+    receipt = read(directory / record["attempt"] / task["result_path"])
+    if (
+        task["input_sha256"].get(ref["path"]) != ref["sha256"]
+        or receipt.get("producer") != expected
+        or record.get("source") != {"commit": NUMERIC_CANDIDATE, "tracked_changes": []}
+    ):
+        raise ValueError("audit receipt differs from its frozen gate or numerical source")
+
+
 def verify_fixed_bank_pairs(producer: Any, args: argparse.Namespace) -> None:
     plans = [read(path) for path in args.dependency_plan]
     tasks = {task["task_id"]: task for plan in plans for task in plan["tasks"]}
@@ -244,14 +296,33 @@ def verify_fixed_bank_pairs(producer: Any, args: argparse.Namespace) -> None:
         verify(*paths)
 
 
-def prepare(producer: Any, args: argparse.Namespace) -> Json:
+def prepare(producer: Any, args: argparse.Namespace, harness: Json) -> Json:
     check_inputs = memoise_input_hashes(producer)
-    bind_panel(producer, args)
+    bind_panel(producer, args, harness)
     output_dir = args.output_dir.resolve()
     output_dir.mkdir(parents=True)
     args.output_dir = output_dir / "registered-planner"
     if args.phase == "fits":
         verify_fixed_bank_pairs(producer, args)
+    if args.phase == "index":
+        original_verify = producer.campaign.verify_record
+
+        def verify_record(task: Json, directory: Path, record: Json) -> None:
+            try:
+                original_verify(task, directory, record)
+                verify_audit_producer(task, directory, record, harness)
+            except (KeyError, OSError, TypeError, ValueError) as exc:
+                # The registered planner treats these errors as missing evidence. A present
+                # invalid audit must never disappear into the identical-grid fallback.
+                if (
+                    task["result_schema"] in AUDIT_SCHEMAS.values()
+                    and record.get("status") == "completed"
+                    and (directory / record["attempt"] / task["result_path"]).is_file()
+                ):
+                    raise RuntimeError(f"{task['task_id']}: invalid present audit: {exc}") from exc
+                raise
+
+        producer.campaign.verify_record = verify_record
     plan = producer.prepare(args)
     if args.phase in ("banks", "histories", "fits") and (
         len(plan["tasks"]) != COUNTS[args.phase] or plan["pending"]
@@ -262,6 +333,8 @@ def prepare(producer: Any, args: argparse.Namespace) -> Json:
         roles = Counter(t["task_id"].rsplit("-", 1)[-1] for t in plan["tasks"])
         if roles != {"dense": 207, "lean": 207, "independent_bank": 54, "exhaustive": 18}:
             raise ValueError("registered fit role counts changed")
+    if args.phase == "audits":
+        plan["tasks"] = [reviewed_audit(task, harness) for task in plan["tasks"]]
     if (
         args.phase in ("audits", "integration")
         and len(plan["tasks"]) + len(plan["pending"]) != COUNTS[args.phase]
@@ -274,10 +347,43 @@ def prepare(producer: Any, args: argparse.Namespace) -> Json:
             handle.write(json.dumps(task, sort_keys=True) + "\n")
     producer.campaign.load_tasks(path)
     producer.write(output_dir / "plan.json", plan)
-    shutil.copyfile(
-        args.output_dir / "qualification-index.json", output_dir / "qualification-index.json"
-    )
-    return {"phase": args.phase, "ready": len(plan["tasks"]), "pending": len(plan["pending"])}
+    index = read(args.output_dir / "qualification-index.json")
+    index_path = output_dir / "qualification-index.json"
+    producer.write(index_path, {**index, "audit_harness": harness})
+    result = {"phase": args.phase, "ready": len(plan["tasks"]), "pending": len(plan["pending"])}
+    if args.phase == "index":
+        result["index_sha256"] = producer.campaign.sha256(index_path)
+    return result
+
+
+def score(producer: Any, args: argparse.Namespace, harness: Json) -> int:
+    if producer.campaign.sha256(args.freeze) != args.freeze_sha256:
+        raise ValueError("panel freeze differs from its campaign ledger")
+    if producer.campaign.sha256(args.index) != args.index_sha256:
+        raise ValueError("qualification index differs from the completed index job")
+    frozen, index = read(args.freeze), read(args.index)
+    panel = Path(frozen["panel"]["path"])
+    if (
+        frozen.get("audit_harness") != harness
+        or index.get("audit_harness") != harness
+        or frozen["source_commit"] != args.source_commit
+        or index["source_commit"] != args.source_commit
+        or producer.reference(panel) != frozen["panel"]
+        or index["panel_sha256"] != frozen["panel"]["sha256"]
+    ):
+        raise ValueError("qualification index or gate source differs from the panel freeze")
+    argv = [
+        args.python,
+        "-P",
+        harness["reducer"]["path"],
+        "--panel",
+        panel,
+        "--index",
+        args.index,
+        "--output",
+        args.output,
+    ]
+    return subprocess.run(argv, check=False).returncode
 
 
 def main() -> None:
@@ -298,6 +404,11 @@ def main() -> None:
     for name in ("freeze", "results-root", "output-dir"):
         phase.add_argument(f"--{name}", type=Path, required=True)
     phase.add_argument("--dependency-plan", type=Path, action="append", default=[])
+    reduce = commands.add_parser("score")
+    for name in ("freeze", "index", "output"):
+        reduce.add_argument(f"--{name}", type=Path, required=True)
+    reduce.add_argument("--freeze-sha256", required=True)
+    reduce.add_argument("--index-sha256", required=True)
     args = parser.parse_args()
     if args.command == "design":
         print(json.dumps({"numerical_base": NUMERIC_BASE, "replicate": REPLICATE, "tasks": COUNTS}))
@@ -307,16 +418,22 @@ def main() -> None:
     args.execution_context = "apptainer"
     producer = load_producer(args.candidate.resolve(), args.source_commit)
     check_source_runtime(producer, args.runtime_receipt, args.python, args.source_commit)
+    harness = reviewed_harness(producer)
     if args.command == "verify-runtime":
         context, _ = producer.runtime_context(args)
-        print(json.dumps({"source_commit": args.source_commit, "runtime": context}))
+        print(
+            json.dumps(
+                {"source_commit": args.source_commit, "runtime": context, "audit_harness": harness}
+            )
+        )
         return
+    if args.command == "score":
+        raise SystemExit(score(producer, args, harness))
     if args.maps_root is None:
         parser.error("freeze and prepare require the registered staged maps")
     check_map_paths(producer, args.maps_root)
-    print(
-        json.dumps(freeze(producer, args) if args.command == "freeze" else prepare(producer, args))
-    )
+    operation = freeze if args.command == "freeze" else prepare
+    print(json.dumps(operation(producer, args, harness)))
 
 
 if __name__ == "__main__":

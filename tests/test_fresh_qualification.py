@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -9,7 +10,11 @@ from types import SimpleNamespace
 
 import pytest
 
+from tests import test_prepare_sprint2_campaign as original_fixtures
+from tests.test_sprint2_qualification import receipt as native_fit_fixture
+
 ROOT = Path(__file__).resolve().parents[1]
+staged_campaign = original_fixtures.staged
 
 
 def load_script(name, file):
@@ -59,6 +64,174 @@ def test_adapter_changes_only_fit_execution_and_binds_selected_commit():
         "{checkpoint_dir}",
     ]
     assert adapted["result_schema"] == task["result_schema"]
+
+
+def test_audit_phase_binds_numerical_modules_and_checkpoints(tmp_path, monkeypatch):
+    candidate, harness_dir = tmp_path / "candidate", tmp_path / "harness"
+    for directory in (candidate, harness_dir):
+        directory.mkdir()
+        (directory / "numeric_fixture.py").write_text(f"source = {directory.name!r}\n")
+    script = harness_dir / "audit_sprint2_pair.py"
+    script.write_text("from numeric_fixture import source\nprint(source)\n")
+    ref = {"path": str(script), "sha256": budget.digest(script)}
+    harness = {"commit": "a" * 40, "audit": ref}
+    tasks = [
+        {
+            "argv": [sys.executable, prep.AUDIT, mode, "--output-dir", "{attempt_dir}/audit"],
+            "result_schema": schema,
+            "result_path": "audit/receipt.json",
+            "source_commit": prep.NUMERIC_CANDIDATE,
+            "input_sha256": {"fixture": "f" * 64},
+        }
+        for mode, schema in prep.AUDIT_SCHEMAS.items()
+    ]
+
+    def plan(args):
+        args.output_dir.mkdir()
+        budget.save(args.output_dir / "qualification-index.json", {"cases": {}})
+        return {"tasks": tasks, "pending": []}
+
+    monkeypatch.setitem(prep.COUNTS, "audits", len(tasks))
+    monkeypatch.setattr(prep, "bind_panel", lambda *args: None)
+    producer = SimpleNamespace(
+        prepare=plan,
+        write=budget.save,
+        campaign=SimpleNamespace(sha256=budget.digest, load_tasks=lambda path: None),
+    )
+    output = tmp_path / "plan"
+    prep.prepare(producer, SimpleNamespace(phase="audits", output_dir=output), harness)
+    enrolled = [json.loads(line) for line in (output / "tasks.jsonl").read_text().splitlines()]
+    assert prep.read(output / "qualification-index.json")["audit_harness"] == harness
+    for task, original in zip(enrolled, tasks, strict=True):
+        mode = original["argv"][2]
+        suffix = ["--checkpoint-dir", "{checkpoint_dir}"] if mode == "anchors" else []
+        assert task["argv"] == [sys.executable, "-P", str(script), *original["argv"][2:], *suffix]
+        assert task.get("max_segments") == (3 if mode == "anchors" else None)
+        assert task["source_commit"] == prep.NUMERIC_CANDIDATE
+        assert task["input_sha256"] == {**original["input_sha256"], str(script): ref["sha256"]}
+        assert (
+            subprocess.check_output(
+                task["argv"],
+                env={**os.environ, "PYTHONPATH": str(candidate)},
+                text=True,
+            ).strip()
+            == "candidate"
+        )
+
+
+def test_index_cannot_discard_wrong_source_bank_audit_into_native_fallback(
+    staged_campaign, tmp_path, monkeypatch
+):
+    producer, args, panel = staged_campaign
+    row = next(r for r in panel["datasets"] if r["independent_bank"])
+    script = tmp_path / "fixture-audit.py"
+    script.write_text("# fixture")
+    ref = producer.reference(script)
+    harness = {"commit": "b" * 40, "audit": ref}
+    monkeypatch.setattr(prep, "NUMERIC_CANDIDATE", args.source_commit)
+    monkeypatch.setattr(prep, "bind_panel", lambda *args: None)
+    monkeypatch.setattr(producer.campaign, "sha256", producer.campaign.sha256)
+    monkeypatch.setattr(producer.campaign, "verify_record", producer.campaign.verify_record)
+    context, inputs = producer.runtime_context(args)
+    task = {
+        "task_id": f"anchors-{row['dataset_id']}-bank",
+        "result_schema": prep.AUDIT_SCHEMAS["anchors"],
+        "result_path": "audit/receipt.json",
+        "input_sha256": {**inputs, str(script): ref["sha256"]},
+    }
+    dependency = tmp_path / "dependency.json"
+    producer.write(
+        dependency,
+        {
+            "schema": "sprint2-task-plan-v1",
+            "source_commit": args.source_commit,
+            "panel_sha256": producer.PANEL_SHA256,
+            "runtime": context,
+            "tasks": [task],
+        },
+    )
+    args.phase, args.dependency_plan = "index", [dependency]
+    args.output_dir = tmp_path / "no-sidecar"
+    path = args.output_dir / "qualification-index.json"
+    assert prep.prepare(producer, args, harness)["index_sha256"] == budget.digest(path)
+    link = prep.read(path)["cases"][row["dataset_id"]]["anchors"]["bank"]
+    assert link is None
+    reducer = load_script("fixture_gate", "summarise_sprint2_qualification.py")
+    fit = native_fit_fixture(reducer)
+    assert reducer.compare_receipts(fit, fit, anchors=link, bank=True)["passed"]
+    numerical_source = {"commit": args.source_commit, "working_tree_changes": []}
+    original_fixtures.complete(
+        producer,
+        args,
+        task,
+        {
+            "schema": task["result_schema"],
+            "status": "available",
+            "producer": {**ref, "source": numerical_source, "numerical_source": numerical_source},
+        },
+    )
+    args.output_dir = tmp_path / "wrong-source"
+    path = args.output_dir / "qualification-index.json"
+    with pytest.raises(RuntimeError, match=r"invalid present audit: .*gate or numerical source"):
+        prep.prepare(producer, args, harness)
+    assert not path.exists()
+    args.results_root, args.output_dir = tmp_path / "valid-results", tmp_path / "valid-index"
+    audit_source = {"commit": harness["commit"], "working_tree_changes": []}
+    target = original_fixtures.complete(
+        producer,
+        args,
+        task,
+        {
+            "schema": task["result_schema"],
+            "status": "available",
+            "producer": {**ref, "source": audit_source, "numerical_source": numerical_source},
+        },
+    )
+    path = args.output_dir / "qualification-index.json"
+    assert prep.prepare(producer, args, harness)["index_sha256"] == budget.digest(path)
+    assert prep.read(path)["cases"][row["dataset_id"]]["anchors"]["bank"] == producer.reference(
+        target
+    )
+
+
+def test_score_runs_frozen_reducer_and_preserves_its_verdict(tmp_path):
+    def reference(path):
+        return {"path": str(path), "sha256": budget.digest(path)}
+
+    producer = SimpleNamespace(campaign=SimpleNamespace(sha256=budget.digest), reference=reference)
+    reducer = tmp_path / "reducer.py"
+    reducer.write_text(
+        "import sys\nfrom pathlib import Path\n"
+        "Path(sys.argv[-1]).write_text('fixture verdict')\nsys.exit(1)\n"
+    )
+    harness = {"commit": "b" * 40, "reducer": reference(reducer)}
+    panel = tmp_path / "panel.json"
+    panel.write_text("{}")
+    args = SimpleNamespace(
+        python=sys.executable,
+        freeze=tmp_path / "freeze.json",
+        index=tmp_path / "index.json",
+        output=tmp_path / "summary",
+        source_commit=prep.NUMERIC_CANDIDATE,
+    )
+    identity = {"source_commit": prep.NUMERIC_CANDIDATE, "audit_harness": harness}
+    budget.save(args.freeze, {**identity, "panel": reference(panel)})
+    args.freeze_sha256 = budget.digest(args.freeze)
+    index = {**identity, "panel_sha256": budget.digest(panel)}
+    budget.save(args.index, index)
+    args.index_sha256 = budget.digest(args.index)
+    assert prep.score(producer, args, harness) == 1
+    assert args.output.read_text() == "fixture verdict"
+    budget.save(args.index, {**index, "cases": {"replaced": {}}})
+    with pytest.raises(ValueError, match="completed index job"):
+        prep.score(producer, args, harness)
+    budget.save(args.index, {**index, "audit_harness": {"commit": "a" * 40}})
+    args.index_sha256 = budget.digest(args.index)
+    with pytest.raises(ValueError, match="gate source"):
+        prep.score(producer, args, harness)
+    args.freeze_sha256 = "f" * 64
+    with pytest.raises(ValueError, match="campaign ledger"):
+        prep.score(producer, args, harness)
 
 
 def test_planner_hash_cache_fails_on_input_drift(tmp_path):
