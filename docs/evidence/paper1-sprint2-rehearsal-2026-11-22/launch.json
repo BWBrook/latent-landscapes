@@ -1,0 +1,272 @@
+{
+  "observed_at_utc": "2026-11-22T06:02:22.999623+00:00",
+  "registration_commit": "1df7cbaa333cdc14d78af2fe42015ef2b05276d6",
+  "registration_sha256": "2e0ae27f2d4d7d575d9f1edafc56d7309498edc0cb9ddbc4dc35258267d72533",
+  "accepted_numerical_commit": "432bb6e56e672f9e57f2f7bc369546023b07662e",
+  "rehearsal_harness_commit": "5318f56ba3ba7e1db2c268f1c314ff5f9e40ae18",
+  "packet_sha256": "49272731b3eec45b29a3944fd2b23d8d116020e9f3be6265f83f36e81378ca28",
+  "native_binder": {
+    "cores": 1,
+    "finished_pbs_local": null,
+    "job": 883060,
+    "mail": "a",
+    "requested": "00:30:00",
+    "run_count": 1,
+    "started_pbs_local": "Sun Nov 22 16:47:31 2026",
+    "state": "F",
+    "status": 0,
+    "walltime": "00:00:50"
+  },
+  "completion_scorer": {
+    "job": 883097,
+    "state": "H",
+    "mail": "ae",
+    "prerequisite_jobs": [
+      883064,
+      883079,
+      883080,
+      883081,
+      883082,
+      883083,
+      883084,
+      883085,
+      883086,
+      883087,
+      883088,
+      883065,
+      883089,
+      883090,
+      883091,
+      883092,
+      883093,
+      883094,
+      883095,
+      883096,
+      883066
+    ],
+    "native_afterany_at_release": [
+      883064,
+      883066,
+      883079,
+      883080,
+      883081,
+      883082,
+      883083,
+      883084,
+      883085,
+      883086,
+      883087,
+      883088,
+      883089,
+      883090,
+      883091,
+      883092,
+      883093,
+      883094,
+      883095,
+      883096
+    ],
+    "already_finished_at_release": [
+      883065
+    ]
+  },
+  "workers": [
+    {
+      "dataset_id": "q-enriched-connected-1-increased_heterogeneity-mu0.001-h1-B",
+      "role": "dense_lean",
+      "job": 883064,
+      "state": "R",
+      "pbs_walltime": "00:11:33",
+      "exit_status": null,
+      "checkpointed_calls": 8
+    },
+    {
+      "dataset_id": "q-base-connected-2-window_low-mu0.001-h10-A",
+      "role": "dense_lean",
+      "job": 883079,
+      "state": "R",
+      "pbs_walltime": "00:10:04",
+      "exit_status": null,
+      "checkpointed_calls": 7
+    },
+    {
+      "dataset_id": "q-base-connected-2-window_low-mu0.001-h10-C",
+      "role": "dense_lean",
+      "job": 883080,
+      "state": "R",
+      "pbs_walltime": "00:10:03",
+      "exit_status": null,
+      "checkpointed_calls": 5
+    },
+    {
+      "dataset_id": "q-base-connected-2-window_high-mu0.004-h1-A",
+      "role": "dense_lean",
+      "job": 883081,
+      "state": "R",
+      "pbs_walltime": "00:10:02",
+      "exit_status": null,
+      "checkpointed_calls": 15
+    },
+    {
+      "dataset_id": "q-trend-connected-2-temporal_trend-mu0.004-h3-A",
+      "role": "dense_lean",
+      "job": 883082,
+      "state": "R",
+      "pbs_walltime": "00:10:03",
+      "exit_status": null,
+      "checkpointed_calls": 12
+    },
+    {
+      "dataset_id": "q-base-corridor-0-increased_heterogeneity-mu0.001-h1-C",
+      "role": "dense_lean",
+      "job": 883083,
+      "state": "R",
+      "pbs_walltime": "00:10:02",
+      "exit_status": null,
+      "checkpointed_calls": 4
+    },
+    {
+      "dataset_id": "q-base-corridor-0-increased_heterogeneity-mu0.001-h1-C",
+      "role": "bank",
+      "job": 883084,
+      "state": "R",
+      "pbs_walltime": "00:10:02",
+      "exit_status": null,
+      "checkpointed_calls": 4
+    },
+    {
+      "dataset_id": "q-base-corridor-1-window_high-mu0.001-h3-B",
+      "role": "dense_lean",
+      "job": 883085,
+      "state": "R",
+      "pbs_walltime": "00:10:02",
+      "exit_status": null,
+      "checkpointed_calls": 8
+    },
+    {
+      "dataset_id": "q-base-corridor-1-b100_anchor-mu0.004-h3-A",
+      "role": "dense_lean",
+      "job": 883086,
+      "state": "R",
+      "pbs_walltime": "00:10:06",
+      "exit_status": null,
+      "checkpointed_calls": 16
+    },
+    {
+      "dataset_id": "q-base-corridor-1-b100_anchor-mu0.004-h3-A",
+      "role": "bank",
+      "job": 883087,
+      "state": "R",
+      "pbs_walltime": "00:10:06",
+      "exit_status": null,
+      "checkpointed_calls": 15
+    },
+    {
+      "dataset_id": "q-trend-barrier-1-temporal_trend-mu0.004-h3-A",
+      "role": "dense_lean",
+      "job": 883088,
+      "state": "R",
+      "pbs_walltime": "00:10:05",
+      "exit_status": null,
+      "checkpointed_calls": 14
+    },
+    {
+      "dataset_id": "q-enriched-connected-1-increased_heterogeneity-mu0.001-h1-B",
+      "role": "gradient",
+      "job": 883065,
+      "state": "F",
+      "pbs_walltime": "00:00:55",
+      "exit_status": 0
+    },
+    {
+      "dataset_id": "q-base-connected-2-window_low-mu0.001-h10-A",
+      "role": "gradient",
+      "job": 883089,
+      "state": "F",
+      "pbs_walltime": "00:04:42",
+      "exit_status": 0
+    },
+    {
+      "dataset_id": "q-base-connected-2-window_low-mu0.001-h10-C",
+      "role": "gradient",
+      "job": 883090,
+      "state": "F",
+      "pbs_walltime": "00:04:53",
+      "exit_status": 0
+    },
+    {
+      "dataset_id": "q-base-connected-2-window_high-mu0.004-h1-A",
+      "role": "gradient",
+      "job": 883091,
+      "state": "F",
+      "pbs_walltime": "00:01:00",
+      "exit_status": 0
+    },
+    {
+      "dataset_id": "q-trend-connected-2-temporal_trend-mu0.004-h3-A",
+      "role": "gradient",
+      "job": 883092,
+      "state": "F",
+      "pbs_walltime": "00:00:47",
+      "exit_status": 0
+    },
+    {
+      "dataset_id": "q-base-corridor-0-increased_heterogeneity-mu0.001-h1-C",
+      "role": "gradient",
+      "job": 883093,
+      "state": "F",
+      "pbs_walltime": "00:03:20",
+      "exit_status": 0
+    },
+    {
+      "dataset_id": "q-base-corridor-1-window_high-mu0.001-h3-B",
+      "role": "gradient",
+      "job": 883094,
+      "state": "F",
+      "pbs_walltime": "00:10:36",
+      "exit_status": 0
+    },
+    {
+      "dataset_id": "q-base-corridor-1-b100_anchor-mu0.004-h3-A",
+      "role": "gradient",
+      "job": 883095,
+      "state": "F",
+      "pbs_walltime": "00:00:44",
+      "exit_status": 0
+    },
+    {
+      "dataset_id": "q-trend-barrier-1-temporal_trend-mu0.004-h3-A",
+      "role": "gradient",
+      "job": 883096,
+      "state": "F",
+      "pbs_walltime": "00:00:46",
+      "exit_status": 0
+    },
+    {
+      "dataset_id": "q-base-corridor-0-increased_heterogeneity-mu0.001-h1-C",
+      "role": "integration",
+      "job": 883066,
+      "state": "R",
+      "pbs_walltime": "00:11:33",
+      "exit_status": null
+    }
+  ],
+  "screen_levels": [
+    {
+      "draws_per_point_per_stream": 16384,
+      "name": "level-16384.json",
+      "sha256": "bd239eefb19ad9b4942f4a10ac1ec18cdcc968066d13a3e4693271d065c10cac",
+      "status": "indeterminate",
+      "streams": 2
+    }
+  ],
+  "gradient_comparisons": {
+    "raw_components": 360,
+    "extrapolated_components": 180,
+    "failed_large_detection_sd": 36
+  },
+  "registered_gradient_statuses": {
+    "scientific_failure": 9
+  },
+  "diagnostic_max_abs_extrapolated_error": 1.4532588304402495e-07
+}

@@ -1,3 +1,13 @@
+## Nine-dataset development rehearsal running — 22 November 2026
+
+Claude accepted the exact-union and reduced-family near-root corrections in board 3634. Commit `1df7cba` registered those deviations, two predictions and the nine old datasets before any rehearsal outcomes. Harness `5318f56` bound their accepted `432bb6e` fits and started the full rehearsal. All 11 paired audits wrote ordered checkpoints. The integration screen completed a first 16,384-draw level and continued. PBS **883097** will score the whole packet and send end or abort mail. [Run, time projection and receipt links](docs/evidence/paper1-sprint2-rehearsal-2026-11-22/README.md)
+
+All nine gradients completed. The 36 large-step detection-SD comparisons failed and the other 324 passed. The step-size dependence matches the registered truncation-error prediction. Richardson extrapolation passed 180/180 comparisons at the same tolerance as a diagnostic. Board 3648 asks Claude to adjudicate this as a prospective gate change. Preserve the registered failures.
+
+On notification, reconcile the nine full verdicts, investigate all failures, recover any missing evidence and use native component timings to size the full panel against available CPU hours. The 218-pair projection had eight dense/lean pairs over 40 hours and none over 48 hours by view. Keep the fresh draw, training and validation held.
+
+Next: Claude — review the prospective gradient check while the paired audits finish.
+
 ## Fresh draw held for gate and resource review — 21 November 2026
 
 The frozen old-panel scorer returned 14 failures, 193 indeterminate datasets
