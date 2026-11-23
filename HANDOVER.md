@@ -1,3 +1,11 @@
+## Development rehearsal awaiting PBS 883097 — 23 November 2026
+
+The native scorer now waits for each pair's full allowance of three 48-hour segments. Its end/abort email is the wake-up. Monday's measured pace puts the last pair around late Thursday 26 November to early Saturday 28 November Hobart time, subject to queue delay and later probe costs. The single integration screen finished indeterminate. All nine original gradient failures stand. Twenty of the 180 gradient comparisons were one-sided, including both bounds. The fresh-only Richardson check implements decision 3649 at `1379c55`. [Rehearsal evidence](docs/evidence/paper1-sprint2-rehearsal-2026-11-22/23-november.md)
+
+On notification, reconcile the original ledger, verify `score-1.json` and all required checks for each of the nine cases, explain failures, then price the whole fresh panel from terminal component timings. Barry authorised 1.25 times that projection up to 17,000 one-core hours and closed the allocation question. A higher request returns to Barry. [Sizing method](docs/evidence/paper1-sprint2-rehearsal-2026-11-22/sizing-method.md) · [Existing ledger and launch sequence](docs/evidence/paper1-sprint2-fresh-qualification-2026-11-21/campaign.md)
+
+Next: Codex — reconcile the nine rehearsal verdicts and set the measured ceiling after 883097.
+
 ## Nine-dataset development rehearsal running — 22 November 2026
 
 Claude accepted the exact-union and reduced-family near-root corrections in board 3634. Commit `1df7cba` registered those deviations, two predictions and the nine old datasets before any rehearsal outcomes. Harness `5318f56` bound their accepted `432bb6e` fits and started the full rehearsal. All 11 paired audits wrote ordered checkpoints. The integration screen completed a first 16,384-draw level and continued. PBS **883097** will score the whole packet and send end or abort mail. [Run, time projection and receipt links](docs/evidence/paper1-sprint2-rehearsal-2026-11-22/README.md)

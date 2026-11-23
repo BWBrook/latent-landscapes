@@ -1,5 +1,7 @@
 # Nine-dataset qualification rehearsal
 
+The [23 November update](23-november.md) records the prospective gradient decision, bound-stencil counts, final integration screen, revised time estimate and PBS continuations. The 22 November launch assessment follows.
+
 At 17:02 Hobart time on 22 November, all nine gradient jobs had finished. All nine failed the registered gradient check. Eleven paired audits and one integration screen were running. PBS **883097** will run the scorer after the workers finish and send completion or abort mail. The full dataset verdicts and the fresh-panel resource decision await those results. [Native launch record](launch.json) · [Correspondence 3648](../../correspondence/thread-0087.md)
 
 ## What the gradients show
