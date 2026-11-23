@@ -13,11 +13,12 @@ from typing import Any
 
 NUMERIC_BASE = "432bb6e56e672f9e57f2f7bc369546023b07662e"
 NUMERIC_CANDIDATE = "453739428d75bf3a456aebf48b282b5ebbd870ee"
-REVIEWED_GATE = "5318f56ba3ba7e1db2c268f1c314ff5f9e40ae18"
+REVIEWED_GATE = "1379c559942709e6e3886fc724909067e0c5fb95"
 ROOT = Path(__file__).resolve().parents[1]
 AUDIT = "scripts/audit_sprint2_pair.py"
 REDUCER = "scripts/summarise_sprint2_qualification.py"
-AUDIT_SCHEMAS = {"anchors": "sprint2-common-anchors-v1", "gradients": "sprint2-free-gradient-v1"}
+REGISTERED_GRADIENT = "sprint2-free-gradient-v1"
+AUDIT_SCHEMAS = {"anchors": "sprint2-common-anchors-v1", "gradients": "sprint2-free-gradient-v2"}
 REPLICATE = 1
 RUNTIME_SHA256 = "e71239ad4246ba7a1037d3dd3bc3d29667b7c3081992d95ab33d5d979e3f12ce"
 RUNTIME_OCI = "docker://ghcr.io/astral-sh/uv@sha256:9aa60c50016c0485636ab9a830246a6ef3399aa4a8bab3d17ef4a2358fba2ca7"
@@ -219,7 +220,8 @@ def resumable_fit(task: Json) -> Json:
 
 def reviewed_audit(task: Json, harness: Json) -> Json:
     python, script, mode, *argv = task["argv"]
-    if script != AUDIT or AUDIT_SCHEMAS.get(mode) != task["result_schema"]:
+    input_schema = REGISTERED_GRADIENT if mode == "gradients" else AUDIT_SCHEMAS.get(mode)
+    if script != AUDIT or input_schema != task["result_schema"]:
         raise ValueError("unexpected registered audit task")
     ref = harness["audit"]
     adapted = {
@@ -227,6 +229,7 @@ def reviewed_audit(task: Json, harness: Json) -> Json:
         # The worker supplies the numerical checkout in PYTHONPATH. -P prevents the
         # harness script directory from taking precedence over it.
         "argv": [python, "-P", ref["path"], mode, *argv],
+        "result_schema": AUDIT_SCHEMAS[mode],
         "input_sha256": {**task["input_sha256"], ref["path"]: ref["sha256"]},
     }
     if mode == "anchors":
@@ -236,7 +239,11 @@ def reviewed_audit(task: Json, harness: Json) -> Json:
 
 
 def verify_audit_producer(task: Json, directory: Path, record: Json, harness: Json) -> None:
-    if task["result_schema"] not in AUDIT_SCHEMAS.values() or record["status"] != "completed":
+    if record["status"] != "completed":
+        return
+    if task["result_schema"] == REGISTERED_GRADIENT:
+        raise RuntimeError("fresh qualification requires a Richardson gradient receipt")
+    if task["result_schema"] not in AUDIT_SCHEMAS.values():
         return
     ref = harness["audit"]
     expected = {

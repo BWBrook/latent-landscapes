@@ -7,6 +7,7 @@ import fcntl
 import getpass
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -17,7 +18,9 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-CAP_SECONDS = 9000 * 3600
+REHEARSAL_CAP_SECONDS = 9000 * 3600
+MAX_FRESH_SECONDS = 17000 * 3600
+REHEARSAL_CONTROLLER = "0a345930a456d03b7ac9b0e89ad265b7b47011ea14738517a31a672aa011c702"
 PBS_MARGIN_SECONDS = 120
 WORKER = Path(__file__).resolve().with_name("fresh_worker.pbs")
 SCRIPT = Path(__file__).resolve()
@@ -30,7 +33,7 @@ SCHEMAS = {
     "sprint1-history-v1": (15 * 60, "2gb"),
     "fit-dataset-v1": (48 * 3600, "8gb"),
     "sprint2-common-anchors-v1": (48 * 3600, "8gb"),
-    "sprint2-free-gradient-v1": (12 * 3600, "8gb"),
+    "sprint2-free-gradient-v2": (12 * 3600, "8gb"),
     "sprint2-integration-screen-v1": (48 * 3600, "8gb"),
 }
 Json = dict[str, Any]
@@ -106,11 +109,11 @@ def charged(ledger: Json) -> int:
 def guard_budget(ledger: Json, requested: int, *, closeout: bool = False) -> None:
     if ledger.get("accounting_fault"):
         raise ValueError("native accounting anomaly freezes all new submissions")
-    remaining = CAP_SECONDS - charged(ledger)
+    remaining = ledger["cap_seconds"] - charged(ledger)
     if closeout:
         remaining = ledger["closeout_seconds"] - committed(ledger, closeout=True)
     if not 1 <= requested <= remaining:
-        raise ValueError("no admissible reservation under the 9000-core-hour cap")
+        raise ValueError("no admissible reservation under the ledger ceiling")
 
 
 def panel_reference(path: Path, runtime_hash: str, source: str) -> Json:
@@ -154,7 +157,7 @@ def initial_ledger(args: argparse.Namespace) -> Json:
     return {
         "schema": "sprint2-fresh-budget-v1",
         "root": str(root),
-        "cap_seconds": CAP_SECONDS,
+        "cap_seconds": REHEARSAL_CAP_SECONDS,
         "earmarked_external_seconds": args.external_hours * 3600,
         "closeout_seconds": args.closeout_hours * 3600,
         "external_evidence": (
@@ -192,21 +195,84 @@ def initialize(args: argparse.Namespace) -> None:
     save(Path(ledger["root"]) / "budget.json", ledger)
 
 
-def load_ledger(root: Path) -> Json:
+def measured_ceiling(sizing: Json) -> int:
+    projection = sizing["projected_fresh_core_seconds"]
+    if not math.isfinite(projection) or projection <= 0:
+        raise ValueError("invalid full-packet projection")
+    components = sizing["future_components_core_seconds"]
+    if not components or any(not math.isfinite(v) or v < 0 for v in components.values()):
+        raise ValueError("invalid full-packet component costs")
+    total = math.fsum(components.values())
+    ceiling = math.ceil(1.25 * projection)
+    if ceiling > MAX_FRESH_SECONDS or total > MAX_FRESH_SECONDS / 1.25:
+        raise ValueError("measured ceiling exceeds the 17,000-hour authority in decision 3650")
+    sum_roundoff = len(components) * math.ulp(projection)
+    if not math.isclose(total, projection, rel_tol=0, abs_tol=sum_roundoff):
+        raise ValueError("full-packet component costs differ from the projection")
+    if (
+        ceiling != sizing["requested_ceiling_core_seconds"]
+        or ceiling != sizing["ledger_ceiling_core_seconds"]
+        or sizing["decision"] != "within_authorised_maximum"
+    ):
+        raise ValueError("sizing decision or ceiling differs from the measured request")
+    return ceiling
+
+
+def load_ledger(root: Path, *, for_sizing: bool = False) -> Json:
     ledger = read(root / "budget.json")
+    controller = digest(SCRIPT)
+    if for_sizing and ledger["controller_sha256"] == REHEARSAL_CONTROLLER:
+        controller = digest(Path(ledger["environment"]["LL_CONTROL"]))
     if (
         ledger["root"] != str(root)
         or ledger["schema"] != "sprint2-fresh-budget-v1"
-        or ledger["cap_seconds"] != CAP_SECONDS
-        or ledger["controller_sha256"] != digest(SCRIPT)
+        or ledger["controller_sha256"] != controller
         or ledger["worker_sha256"] != digest(WORKER)
         or getpass.getuser() != ledger["owner"]
     ):
         raise ValueError("campaign ledger, controller, owner or cap mismatch")
-    for ref in (ledger["panel_freeze"], ledger["external_evidence"], ledger["runtime_receipt"]):
+    sizing = ledger.get("sizing")
+    for ref in (
+        ledger["panel_freeze"],
+        ledger["external_evidence"],
+        ledger["runtime_receipt"],
+        sizing,
+    ):
         if ref and digest(Path(ref["path"])) != ref["sha256"]:
             raise ValueError(f"campaign control file changed: {ref['path']}")
+    ceiling = measured_ceiling(read(Path(sizing["path"]))) if sizing else REHEARSAL_CAP_SECONDS
+    if ledger["cap_seconds"] != ceiling:
+        raise ValueError("ledger ceiling differs from its frozen evidence")
     return ledger
+
+
+def set_ceiling(ledger: Json, sizing_path: Path, score_path: Path) -> None:
+    sizing_ref = {"path": str(sizing_path.resolve()), "sha256": digest(sizing_path)}
+    if ledger.get("sizing") == sizing_ref:
+        return
+    if ledger.get("sizing") or ledger["panel_freeze"] or ledger.get("accounting_fault"):
+        raise ValueError("ceiling can only be set once on the unbound, reconciled ledger")
+    if any(
+        r["state"] != "terminal" or "accounted_seconds" not in r for r in ledger["jobs"].values()
+    ):
+        raise ValueError("reconcile all rehearsal allocations before setting the ceiling")
+    root = Path(ledger["root"])
+    sizing, score = read(sizing_path), read(score_path)
+    if (
+        sizing["input_sha256"]["ledger"] != digest(root / "budget.json")
+        or sizing["input_sha256"]["score"] != digest(score_path)
+        or not score["all_required_evidence_complete"]
+        or not score["screen_with_completed_draw_level"]
+        or len({r["dataset_id"] for r in score["cases"] if r["complete"]}) != 9
+        or len(score["cases"]) != 9
+    ):
+        raise ValueError("sizing requires the settled ledger and nine complete rehearsal verdicts")
+    ceiling = measured_ceiling(sizing)
+    if charged(ledger) > ceiling:
+        raise ValueError("new ceiling does not cover existing commitments")
+    ledger.update(cap_seconds=ceiling, sizing=sizing_ref, controller_sha256=digest(SCRIPT))
+    ledger["environment"]["LL_CONTROL"] = str(SCRIPT)
+    save(root / "budget.json", ledger)
 
 
 def pbs(*args: str) -> str:
@@ -405,7 +471,7 @@ def launch_tasks(ledger: Json, path: Path, limit: int) -> list[str]:
         if len(jobs) == limit:
             break
         wall, memory = SCHEMAS[task["result_schema"]]
-        if charged(ledger) + wall + PBS_MARGIN_SECONDS > CAP_SECONDS:
+        if charged(ledger) + wall + PBS_MARGIN_SECONDS > ledger["cap_seconds"]:
             continue
         if task["result_schema"] == "fit-dataset-v1" and task.get("max_segments") != 3:
             raise ValueError("fresh fits require the frozen three-attempt limit")
@@ -449,9 +515,9 @@ def launch_aux(ledger: Json, args: argparse.Namespace) -> str:
 def summary(ledger: Json) -> Json:
     jobs = ledger["jobs"].values()
     return {
-        "cap_core_seconds": CAP_SECONDS,
+        "cap_core_seconds": ledger["cap_seconds"],
         "committed_core_seconds": charged(ledger),
-        "remaining_core_seconds": CAP_SECONDS - charged(ledger),
+        "remaining_core_seconds": ledger["cap_seconds"] - charged(ledger),
         "earmarked_external_core_seconds": ledger["earmarked_external_seconds"],
         "closeout_envelope_core_seconds": ledger["closeout_seconds"],
         "closeout_committed_core_seconds": committed(ledger, closeout=True),
@@ -498,7 +564,7 @@ def run_ticket(path: Path, wanted_hash: str, candidate: Path) -> int:
         observed = registered_outcome(task, attempt, code)
         if observed[0] == "completed" and task["result_schema"] in (
             "sprint2-common-anchors-v1",
-            "sprint2-free-gradient-v1",
+            "sprint2-free-gradient-v2",
         ):
             receipt = read(attempt / task["result_path"])
             if receipt["status"] == "execution_error":
@@ -525,6 +591,9 @@ def main() -> int:
     init.add_argument("--closeout-hours", type=int, default=12)
     bind = commands.add_parser("bind-panel")
     bind.add_argument("--freeze", type=Path, required=True)
+    ceiling = commands.add_parser("set-ceiling")
+    ceiling.add_argument("--sizing", type=Path, required=True)
+    ceiling.add_argument("--score", type=Path, required=True)
     submit = commands.add_parser("submit")
     submit.add_argument("--tasks", type=Path, required=True)
     submit.add_argument("--max-jobs", type=int, required=True)
@@ -556,11 +625,15 @@ def main() -> int:
         return 0
     root = args.ledger.resolve(strict=True)
     with locked(root):
-        ledger = load_ledger(root)
+        ledger = load_ledger(root, for_sizing=args.command == "set-ceiling")
         report = {}
         if args.command in ("submit", "submit-aux", "reconcile", "recover-held"):
             reconcile(ledger)
+        if args.command == "set-ceiling":
+            set_ceiling(ledger, args.sizing, args.score)
         if args.command == "bind-panel":
+            if not ledger.get("sizing"):
+                raise ValueError("set the measured qualification ceiling before binding the panel")
             if ledger["panel_freeze"] is not None:
                 raise ValueError("a qualification panel is already bound to this ledger")
             ledger["panel_freeze"] = panel_reference(

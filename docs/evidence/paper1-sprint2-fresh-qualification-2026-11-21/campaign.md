@@ -1,6 +1,6 @@
 # Fresh qualification campaign
 
-This advances Paper 1 charter pillars 3, 4 and 6 and the Sprint 2 numerical qualification decision. The frozen numerical candidate is `453739428d75bf3a456aebf48b282b5ebbd870ee`, the audit-journal and passive-prefix derivative of `432bb6e56e672f9e57f2f7bc369546023b07662e`. A separate clean checkout supplies the paired and gradient audit script and the gate reducer reviewed at `5318f56`. The native numerical-audit twin passed. Board 3634 holds the fresh draw until the nine development datasets have complete, explained rehearsal verdicts and the remaining allocation covers 1.25 times the measured full-packet estimate. An unknown or insufficient allocation goes to Barry. [Twin result](numerical-audit-twin-result.json) · [Rehearsal registration](../paper1-sprint2-rehearsal-2026-11-22/registration.md)
+This advances Paper 1 charter pillars 3, 4 and 6 and the Sprint 2 numerical qualification decision. The frozen numerical candidate is `453739428d75bf3a456aebf48b282b5ebbd870ee`, the audit-journal and passive-prefix derivative of `432bb6e56e672f9e57f2f7bc369546023b07662e`. Its native numerical-audit twin passed. A separate checkout supplies the fresh audit and reducer at `1379c55`, implementing the prospective gradient rule in board 3649. The old rehearsal uses `5318f56`. The draw requires complete, explained verdicts on all nine development datasets. Barry authorised a cumulative ledger ceiling of 1.25 times the full fresh-packet estimate from the measured costs, up to 17,000 one-core hours. A higher request goes to Barry. Decision 3650 closes the allocation inquiry. [Twin result](numerical-audit-twin-result.json) · [Rehearsal registration](../paper1-sprint2-rehearsal-2026-11-22/registration.md) · [Sizing method](../paper1-sprint2-rehearsal-2026-11-22/sizing-method.md)
 
 ## Panel identity
 
@@ -36,7 +36,7 @@ Archived grids and one-sided replay times imply **about 6,540 one-core hours for
 
 The 24 accepted one-sided replays consumed 542,141.23 worker-wall seconds over 12,460 evaluations with zero checkpoint hits, or 43.5105 seconds per call. Scaling the two union groups separately and evaluating both sides gives `2 × (181965 × 207/168 + 42904 × 54/50) = 541086.39` calls. The pooled rate gives 6,539.71 hours. Timing the intervals between successive checkpoints separately for the four views gives means of 77.42, 90.57, 21.94 and 14.51 seconds. Applying each rate to its corresponding projected view count gives 6,823.88 hours, with setup and teardown outside the timing intervals. [Accepted source probe evidence](../paper1-sprint2-acceptance-2026-11-21/README.md) · [Native checkpoint timings](campaign-probe-timing.json) · [Reproduced projections](campaign-sizing.json)
 
-Using the earlier 4,700–6,000-hour fit estimate gives **about 11,200–12,800 hours for fits and anchor pairs**, before gradients, screens, fixed banks, the twin, receipt reduction or scheduler losses. Both projections transfer archived rates and grids to the fresh task mix. Differences in fit complexity, grid inventories, shared evaluator state and eligibility losses may change the realised balance. The original controller still enforces 9,000 hours. Set the campaign cap after the rehearsal and allocation check in board 3634 before using the launch commands below.
+Using the earlier 4,700–6,000-hour fit estimate gives **about 11,200–12,800 hours for fits and anchor pairs**, before gradients, screens, fixed banks, the twin, receipt reduction or scheduler losses. Both historical projections transfer archived rates and grids to the fresh task mix. Differences in fit complexity, grid inventories, shared evaluator state and eligibility losses may change the realised balance. The rehearsal runs under the original 9,000-hour cap. Its measured timings will replace these estimates before the draw.
 
 Run the read-only sizing calculation from the repository root after restoring the same receipt archives.
 
@@ -48,7 +48,9 @@ Run the read-only sizing calculation from the repository root after restoring th
 
 ## Target sequence
 
-These commands apply after the rehearsal and resource decision. Set absolute paths on Kunanyi. `HARNESS` is a clean checkout containing this planner and byte-identical copies of the paired/gradient audit and gate reducer reviewed at `5318f56`. `CANDIDATE` is the separate clean numerical checkout at `4537394`. The freeze binds both commits, the two harness file hashes, and the original Kunanyi image and interpreter. Keep `WORK`, the unique campaign storage root, outside both checkouts. `MAPS` holds the staged qualification maps. `RUNTIME` is the image receipt bound to the numerical source. `REGISTER` covers the source, candidate twin verdict, panel recipe, reviewed gate and secondary analyses. `PRECHARGED` binds the external twin job plan, native settings and its 25-hour cap. Include other separately bounded allocations in that file and the `--external-hours` total. `PBS_EMAIL` is the project notification recipient. Controller arguments after `--` go to the charged Python script.
+After scorer 883097, reconcile the existing ledger with its original controller. Retain its original checkout so the new controller can verify the recorded executable. Read each verdict, explain failures, export the settled native accounting, and calculate `SIZING` from those accounts, the unchanged `SCORE` file and the settled ledger. A request above 17,000 hours requires Barry's decision. [Calculation and required inputs](../paper1-sprint2-rehearsal-2026-11-22/sizing-method.md)
+
+Set `HARNESS` to a separate clean checkout within the existing runtime bind mounts. It supplies this planner and byte-identical copies of the paired/gradient audit and reducer at `1379c55`. `CANDIDATE` is the clean numerical checkout at `4537394`. The freeze binds both commits, both harness file hashes, and the original image and interpreter. Reuse the existing campaign `WORK`, its ledger and results directory. `MAPS` holds the staged qualification maps. `RUNTIME` is the image receipt bound to the numerical source. `REGISTER` covers the source, twin verdict, panel recipe, reviewed gate and secondary analyses. Store the verified sizing receipt at a permanent path available to the controller. Arguments after `--` go to the charged Python script.
 
 ```sh
 export MODULEPATH="${MODULEPATH:-/opt/ohpc/pub/moduledeps/gnu8:/opt/ohpc/pub/modulefiles:/share/apps/modules:/share/apps/eb-modules/all:/share/apps/eb-modules/rosalind/Core}"
@@ -59,18 +61,11 @@ CANDIDATE_SHA=453739428d75bf3a456aebf48b282b5ebbd870ee
 llctl() {
   python3 "$HARNESS/scripts/pbs/fresh_campaign.py" --ledger "$WORK/ledger" "$@"
 }
-llctl init --candidate "$CANDIDATE" --runtime-receipt "$RUNTIME" \
-  --results-root "$WORK/results" --email "$PBS_EMAIL" \
-  --bind "$WORK" --bind "$CANDIDATE" --bind "$HARNESS" --bind "$MAPS" \
-  --external-hours 25 --external-evidence "$PRECHARGED" --closeout-hours 12
-
-llctl submit-aux --label allocation-smoke --notify --python --wall-minutes 15 --memory 2gb \
-  --script "$HARNESS/scripts/prepare_fresh_qualification.py" -- \
-  --candidate "$CANDIDATE" --source-commit "$CANDIDATE_SHA" \
-  --runtime-receipt "$RUNTIME" verify-runtime
+llctl set-ceiling --sizing "$SIZING" --score "$SCORE"
+llctl status
 ```
 
-Before the draw, reconcile this smoke after it finishes. Verify the held and terminal native captures, the single-run charge release, ticket claim, unchanged SIF and end mail. Confirm the project queue and remaining allocation separately. Check that the source import guard resolves package and script code to the expected checkout in the native container. Collect representative abort or interruption evidence from the numerical twin and exercise a native failed attempt on fixtures if the twin used a different resource path. Native PBS walltime/billing semantics, termination visibility and notification delivery need target evidence.
+The switch preserves the twin debit, the settled rehearsal and smoke charges, and the closeout reserve. Confirm the new cap against `SIZING`, the job debits against the settled ledger and the two checkouts against the source pins. Native smoke 882707 has already verified the worker startup and accounting path. [Smoke receipt](campaign-smoke.json)
 
 ```sh
 freeze_plan() {

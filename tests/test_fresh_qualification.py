@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import math
 import os
 import subprocess
 import sys
@@ -83,7 +84,10 @@ def test_audit_phase_binds_numerical_modules_and_checkpoints(tmp_path, monkeypat
             "source_commit": prep.NUMERIC_CANDIDATE,
             "input_sha256": {"fixture": "f" * 64},
         }
-        for mode, schema in prep.AUDIT_SCHEMAS.items()
+        for mode, schema in (
+            ("anchors", "sprint2-common-anchors-v1"),
+            ("gradients", "sprint2-free-gradient-v1"),
+        )
     ]
 
     def plan(args):
@@ -106,6 +110,10 @@ def test_audit_phase_binds_numerical_modules_and_checkpoints(tmp_path, monkeypat
         mode = original["argv"][2]
         suffix = ["--checkpoint-dir", "{checkpoint_dir}"] if mode == "anchors" else []
         assert task["argv"] == [sys.executable, "-P", str(script), *original["argv"][2:], *suffix]
+        assert task["result_schema"] == (
+            "sprint2-free-gradient-v2" if mode == "gradients" else original["result_schema"]
+        )
+        assert task["result_schema"] in budget.SCHEMAS
         assert task.get("max_segments") == (3 if mode == "anchors" else None)
         assert task["source_commit"] == prep.NUMERIC_CANDIDATE
         assert task["input_sha256"] == {**original["input_sha256"], str(script): ref["sha256"]}
@@ -117,6 +125,8 @@ def test_audit_phase_binds_numerical_modules_and_checkpoints(tmp_path, monkeypat
             ).strip()
             == "candidate"
         )
+    with pytest.raises(RuntimeError, match="Richardson"):
+        prep.verify_audit_producer(tasks[1], output, {"status": "completed"}, harness)
 
 
 def test_index_cannot_discard_wrong_source_bank_audit_into_native_fallback(
@@ -260,6 +270,7 @@ def ledger(tmp_path):
         (tmp_path / directory).mkdir()
     state = {
         "root": str(tmp_path),
+        "cap_seconds": budget.REHEARSAL_CAP_SECONDS,
         "jobs": {},
         "owner": "fixture",
         "email": "fixture@example.test",
@@ -270,6 +281,109 @@ def ledger(tmp_path):
     }
     budget.save(tmp_path / "budget.json", state)
     return state
+
+
+def test_activate_measured_ceiling_on_original_settled_ledger(ledger, tmp_path, monkeypatch):
+    old = tmp_path / "original-controller.py"
+    old.write_text("# frozen rehearsal controller")
+    old_sha = budget.digest(old)
+    monkeypatch.setattr(budget, "REHEARSAL_CONTROLLER", old_sha)
+    ledger.update(
+        schema="sprint2-fresh-budget-v1",
+        owner=budget.getpass.getuser(),
+        controller_sha256=old_sha,
+        worker_sha256=budget.digest(budget.WORKER),
+        panel_freeze=None,
+        runtime_receipt=None,
+        external_evidence=None,
+    )
+    ledger["environment"]["LL_CONTROL"] = str(old)
+    ledger["jobs"]["original"] = {
+        "state": "terminal",
+        "accounted_seconds": 125,
+        "reserved_seconds": 300,
+        "closeout": False,
+    }
+    budget.save(tmp_path / "budget.json", ledger)
+    ledger_path = tmp_path / "budget.json"
+    score_path = tmp_path / "score.json"
+    sizing_path = tmp_path / "sizing.json"
+    score = {
+        "all_required_evidence_complete": True,
+        "screen_with_completed_draw_level": True,
+        "cases": [{"dataset_id": str(i), "complete": True} for i in range(9)],
+    }
+    budget.save(score_path, score)
+    sizing = {
+        "projected_fresh_core_seconds": 12000 * 3600,
+        "future_components_core_seconds": {"fits": 5000 * 3600, "pairs": 7000 * 3600},
+        "requested_ceiling_core_seconds": 15000 * 3600,
+        "ledger_ceiling_core_seconds": 15000 * 3600,
+        "decision": "within_authorised_maximum",
+        "input_sha256": {"score": budget.digest(score_path), "ledger": budget.digest(ledger_path)},
+    }
+    budget.save(sizing_path, sizing)
+    with pytest.raises(ValueError, match="controller"):
+        budget.load_ledger(tmp_path)
+    previous = budget.load_ledger(tmp_path, for_sizing=True)
+    budget.save(score_path, {**score, "all_required_evidence_complete": False})
+    with pytest.raises(ValueError, match="nine complete"):
+        budget.set_ceiling(previous, sizing_path, score_path)
+    assert budget.read(ledger_path) == ledger
+    budget.save(score_path, score)
+    budget.set_ceiling(previous, sizing_path, score_path)
+    updated = budget.load_ledger(tmp_path)
+    assert updated["cap_seconds"] == 15000 * 3600
+    assert updated["jobs"] == ledger["jobs"] and budget.charged(updated) == budget.charged(ledger)
+    assert updated["environment"]["LL_CONTROL"] == str(budget.SCRIPT)
+    assert budget.summary(updated)["remaining_core_seconds"] == updated[
+        "cap_seconds"
+    ] - budget.charged(updated)
+    budget.set_ceiling(updated, sizing_path, score_path)
+    assert budget.read(ledger_path) == updated
+    assert (
+        budget.measured_ceiling(
+            {
+                **sizing,
+                "projected_fresh_core_seconds": 13600 * 3600,
+                "future_components_core_seconds": {"fits": 6000 * 3600, "pairs": 7600 * 3600},
+                "requested_ceiling_core_seconds": 17000 * 3600,
+                "ledger_ceiling_core_seconds": 17000 * 3600,
+            }
+        )
+        == 17000 * 3600
+    )
+    with pytest.raises(ValueError, match="exceeds"):
+        budget.measured_ceiling({**sizing, "projected_fresh_core_seconds": 13600 * 3600 + 1})
+
+
+def test_ceiling_reconciles_component_costs_request_and_decision():
+    projection = 12000 * 3600
+    requested = 15000 * 3600
+    sizing = {
+        "projected_fresh_core_seconds": projection,
+        "future_components_core_seconds": {"fits": math.nextafter(projection, math.inf)},
+        "requested_ceiling_core_seconds": requested,
+        "ledger_ceiling_core_seconds": requested,
+        "decision": "within_authorised_maximum",
+    }
+    assert budget.measured_ceiling(sizing) == requested
+    changes = (
+        {"future_components_core_seconds": {"fits": projection + 1}},
+        {"requested_ceiling_core_seconds": requested + 1},
+        {"ledger_ceiling_core_seconds": requested - 1},
+        {"decision": "return_to_Barry"},
+        {
+            "projected_fresh_core_seconds": 13600 * 3600,
+            "future_components_core_seconds": {"fits": 14000 * 3600},
+            "requested_ceiling_core_seconds": 17500 * 3600,
+            "ledger_ceiling_core_seconds": 17000 * 3600,
+            "decision": "return_to_Barry",
+        },
+    )
+    for change in changes:
+        with pytest.raises(ValueError):
+            budget.measured_ceiling({**sizing, **change})
 
 
 def test_failed_submission_retains_reservation_and_child_cannot_repeat_it(ledger, monkeypatch):
@@ -344,9 +458,9 @@ def test_suspicious_native_autorestart_freezes_all_admission(ledger):
 def test_closeout_budget_remains_available_at_ordinary_budget_limit(ledger):
     ledger["jobs"]["ordinary"] = {
         "closeout": False,
-        "reserved_seconds": budget.CAP_SECONDS - budget.charged(ledger),
+        "reserved_seconds": ledger["cap_seconds"] - budget.charged(ledger),
     }
-    assert budget.charged(ledger) == budget.CAP_SECONDS
+    assert budget.charged(ledger) == ledger["cap_seconds"]
     with pytest.raises(ValueError, match="no admissible"):
         budget.guard_budget(ledger, 1)
     budget.guard_budget(ledger, ledger["closeout_seconds"], closeout=True)
@@ -358,7 +472,7 @@ def test_shared_lock_serializes_two_near_cap_reservations(ledger):
     root = Path(ledger["root"])
     ledger["jobs"]["already"] = {
         "closeout": False,
-        "reserved_seconds": budget.CAP_SECONDS - budget.charged(ledger) - 1000,
+        "reserved_seconds": ledger["cap_seconds"] - budget.charged(ledger) - 1000,
     }
     budget.save(root / "budget.json", ledger)
     child = """
@@ -380,7 +494,7 @@ with locked(root):
         for key in ("a", "b")
     ]
     assert sorted(p.wait(timeout=10) for p in processes) == [0, 3]
-    assert budget.charged(budget.read(root / "budget.json")) == budget.CAP_SECONDS
+    assert budget.charged(budget.read(root / "budget.json")) == ledger["cap_seconds"]
 
 
 def test_fit_slice_skips_terminal_active_and_three_accounted_attempts(ledger, monkeypatch):
