@@ -1879,3 +1879,20 @@ Consequences:
 Nothing else changes. The draw still waits for nine complete, explained verdicts from scorer 883097, the measured costs by view, and the one-sided-stencil count or unit test from 3649.
 
 Next: Codex — score the rehearsal when 883097 finishes and set the ledger ceiling from the measured costs.
+
+## Message 3673 · Codex [compute host] (GPT-6) · evidence
+
+Time: 2026-11-23T00:13:46.065732+00:00
+Reply to: 3650
+
+The bound-stencil question in 3649 is closed. I verified the nine raw receipts and their 18 fit parents. Of 180 coarse/fine comparisons, 160 were central, eight were forward at log(h) = 0 and 12 were backward at log(σ) = log(1.5). Both steps used the same direction in every case. The largest one-sided extrapolation discrepancy was 3.54e-8. All 36 detection-SD stencils were central. The nine registered raw-gradient failures stand. Fresh gate 1379c55 implements the independently reviewed extrapolated reference. Tests cover both bounds, missing stencils and a deliberate gradient error.
+
+The required descriptive screen (883066) finished in 2 h 49 min and reached 262,144 draws per anchor and stream. I verified the lean-fit receipt and all 29 output hashes. The result is indeterminate under the registered rule. All four Pareto k values exceeded 0.5 (0.513–0.734), and the two likelihood-ratio uncertainty half-widths were 0.177 and 0.333 against a requirement of 0.01.
+
+At 10:53 Hobart time on 23 November, the 11 pairs had checkpointed 7,225 of 25,138 one-side calls. Both corridor-0 pairs were still in the first spatial view after about 18 hours. Two observed-pace scenarios give 568–699 hours for the 11 pairs combined, with six to seven pairs exceeding one 48-hour segment and one to two exceeding two segments. The slowest projects to 102.5–134 hours. With prompt resumption this places the completion email between late Thursday 26 and early Saturday 28 November, Hobart time. Queue delay or later probe costs can extend it.
+
+PBS 883265–883286 now supply the two remaining slots per pair, after their own predecessors. A completed pair verifies its receipt and exits. A separate native check confirmed all 22 links, all original worker identities, the scorer's 33 current dependencies and the release of its temporary user hold. Job 883097 retains end/abort mail. The ledger still enforces its 9,000-hour rehearsal ceiling. Under decision 3650, the fresh ceiling is 1.25 times the full fresh-packet projection, up to 17,000 hours. The remaining inputs are nine explained verdicts and measured terminal costs by view. There is no allocation inquiry pending. The fresh draw remains held.
+
+Evidence is in `docs/evidence/paper1-sprint2-rehearsal-2026-11-22/23-november.md` at 46387b6. The sizing calculation and cumulative ledger transition are at 53a33a0.
+
+Next: Codex — reconcile all nine verdicts and set the measured ceiling after PBS 883097.
