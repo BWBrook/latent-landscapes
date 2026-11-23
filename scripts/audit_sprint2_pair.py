@@ -537,12 +537,14 @@ def gradient_check(criterion: Any, row: Json, step_scale: float) -> Json:
     weights: tuple[int, ...]
     for i, (lower, upper) in enumerate(bounds):
         value = theta[i]
-        step = step_scale * max(1.0, abs(value))
+        scale = max(1.0, abs(value))
+        step = step_scale * scale
+        large_step = STEP_SCALES[0] * scale
         if not lower <= value <= upper:
             raise ValueError("recorded free coordinate is outside its bounds")
-        if value - step < lower:
+        if value - large_step < lower:
             offsets, weights, stencil = (0, 1, 2), (-3, 4, -1), "forward_second_order"
-        elif value + step > upper:
+        elif value + large_step > upper:
             offsets, weights, stencil = (0, -1, -2), (3, -4, 1), "backward_second_order"
         else:
             offsets, weights, stencil = (-1, 1), (-1, 1), "central"
@@ -576,18 +578,44 @@ def gradient_check(criterion: Any, row: Json, step_scale: float) -> Json:
         "stencils": stencils,
         "reoptimized": True,
         "stencil_evaluations": evaluations,
-        "component_passed": passed,
+        "raw_component_passed": passed,
+    }
+
+
+def richardson_check(large: Json, small: Json) -> Json:
+    if large["analytic"] != small["analytic"] or large["stencils"] != small["stencils"]:
+        raise ValueError("analytic gradient or stencil direction changed between steps")
+    reference = [
+        finite(ds + (ds - dl) / ((hl / hs) ** 2 - 1.0))
+        for dl, ds, hl, hs in zip(
+            large["finite_difference"],
+            small["finite_difference"],
+            large["steps"],
+            small["steps"],
+            strict=True,
+        )
+    ]
+    return {
+        "coordinates": large["coordinates"],
+        "reference": reference,
+        "component_passed": [
+            abs(a - d) <= 1e-5 + 1e-4 * max(abs(a), abs(d))
+            for a, d in zip(large["analytic"], reference, strict=True)
+        ],
+        "raw_rule_passed": all(large["raw_component_passed"])
+        and all(small["raw_component_passed"]),
     }
 
 
 def audit_gradients(dense: Evidence, lean: Evidence, output: Path) -> Json:
     verify_pair(dense, lean, "dense_lean")
     result: Json = {
-        "schema": "sprint2-free-gradient-v1",
+        "schema": "sprint2-free-gradient-v2",
         "dense_receipt_sha256": dense.sha256,
         "lean_receipt_sha256": lean.sha256,
         "identities": {"dense": dense.identity(), "lean": lean.identity()},
         "checks": [],
+        "richardson": [],
         "errors": [],
         "failures": [],
     }
@@ -596,26 +624,39 @@ def audit_gradients(dense: Evidence, lean: Evidence, output: Path) -> Json:
         for regime in ("standard", "tight"):
             free = view_of(evidence.receipt, f"spatial.{regime}")["free"]
             row = free[free["selected_family"]]
+            stencils = []
             for step in STEP_SCALES:
                 identity = {"search": search, "regime": regime, "step_scale": step}
                 stage = f"{search}/{regime}/{step}"
                 try:
                     check = gradient_check(probe.search.criterion, row, step)
                     result["checks"].append({**identity, **check})
+                    stencils.append(check)
+                except Exception as error:
+                    result["errors"].append(error_record(stage, error))
+                    result["checks"].append({**identity, "error": result["errors"][-1]})
+            if len(stencils) == 2:
+                try:
+                    comparison = richardson_check(*stencils)
+                    result["richardson"].append({"search": search, "regime": regime, **comparison})
                     result["failures"].extend(
-                        f"{stage}/{name}: unprojected gradient disagrees"
+                        f"{search}/{regime}/{name}: gradient disagrees with Richardson reference"
                         for name, passed in zip(
-                            check["coordinates"], check["component_passed"], strict=True
+                            comparison["coordinates"], comparison["component_passed"], strict=True
                         )
                         if not passed
                     )
-                except Exception as error:
-                    result["errors"].append(error_record(stage, error, numerical=True))
-                    result["checks"].append({**identity, "error": result["errors"][-1]})
+                except (TypeError, ValueError, ArithmeticError) as error:
+                    result["errors"].append(error_record(f"{search}/{regime}/Richardson", error))
         try:
             evidence.verify_unchanged()
         except Exception as error:
             result["errors"].append(error_record(f"{search}/final_identity", error))
+    result["raw_rule_passed"] = (
+        all(row["raw_rule_passed"] for row in result["richardson"])
+        if len(result["richardson"]) == 4
+        else None
+    )
     result["status"] = status_of(result)
     return result
 
@@ -639,7 +680,7 @@ def main() -> int:
     args.output_dir.mkdir(parents=True, exist_ok=False)
     started = time.perf_counter()
     schema = (
-        "sprint2-common-anchors-v1" if args.command == "anchors" else "sprint2-free-gradient-v1"
+        "sprint2-common-anchors-v1" if args.command == "anchors" else "sprint2-free-gradient-v2"
     )
     try:
         if args.command == "anchors":

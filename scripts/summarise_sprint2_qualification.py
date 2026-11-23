@@ -25,14 +25,13 @@ Free, null, root and inside-set nuisance contacts must agree after the tie rule.
 There is no tangency waiver. Unavailable sets and topology differences do not
 pass. Sidecar points above the recorded maximum by >1e-4 invalidate closure.
 
-Gradient sidecar: schema sprint2-free-gradient-v1, status=available, dense_receipt_sha256,
+Gradient sidecar: schema sprint2-free-gradient-v2, dense_receipt_sha256,
 lean_receipt_sha256, checks covering each search/regime/step_scale combination
 (dense/lean, standard/tight, 1e-4/3e-5). Each row has family, coordinates,
-parameters (mapping), analytic, finite_difference, steps, stencils, reoptimized.
-Check the selected free branch, with raw derivatives, not projected gradients.
-Steps are scale*max(1,abs(theta)); central differences inside the domain and
-inward second-order differences at a boundary. Both steps must satisfy
-abs(error)<=1e-5+1e-4*max(abs(analytic),abs(finite_difference)).
+parameters, analytic, finite_difference, steps, stencil directions and reoptimised
+criterion evaluations. The larger step selects the direction used at both scales.
+For the selected free branch, compare each unprojected analytic derivative to
+the Richardson reference from the two actual steps. Raw-rule results are diagnostic.
 
 Integration evidence: selected rows require integration: {path,sha256} referencing
 sprint2-integration-screen-v1 directly. It binds fit_receipt_sha256 and the
@@ -292,33 +291,59 @@ def outcome(reasons: list[str], unavailable: list[str], **extra: Any) -> Json:
     }
 
 
+def raw_stencil(row: Json, i: int, value: float, lower: float, upper: float) -> tuple[float, float]:
+    step = finite(row["steps"][i])
+    unit = max(1.0, abs(value))
+    if not math.isclose(step, row["step_scale"] * unit, rel_tol=1e-12, abs_tol=1e-15):
+        raise ValueError("unexpected finite-difference step")
+    large_step = 1e-4 * unit
+    if value - large_step < lower:
+        direction, offsets, weights = "forward_second_order", [0, 1, 2], [-3, 4, -1]
+    elif value + large_step > upper:
+        direction, offsets, weights = "backward_second_order", [0, -1, -2], [3, -4, 1]
+    else:
+        direction, offsets, weights = "central", [-1, 1], [-1, 1]
+    stencil = row["stencil_evaluations"][i]
+    if row["stencils"][i] != direction or stencil["offsets"] != offsets:
+        raise ValueError("invalid stencil direction or offsets")
+    if not lower <= value <= upper or any(not lower <= value + k * step <= upper for k in offsets):
+        raise ValueError("stencil outside parameter bounds")
+    values = [finite(x) for x in stencil["criterion"]]
+    if len(values) != len(offsets):
+        raise ValueError("missing reoptimised stencil values")
+    slope = finite(row["finite_difference"][i])
+    reconstructed = math.fsum(w * y for w, y in zip(weights, values, strict=True)) / (2 * step)
+    # The producer evaluates a two- or three-term dot product. Allow its rounding at
+    # the scale of the criterion ordinates, including cancellation near a free optimum.
+    magnitude = math.fsum(abs(w * y) for w, y in zip(weights, values, strict=True))
+    if abs(slope - reconstructed) > 4 * math.ulp(magnitude) / (2 * step):
+        raise ValueError("finite difference disagrees with reoptimised stencil values")
+    return step, slope
+
+
 def gradient_check(sidecar: Json, dense: Json, lean: Json) -> Json:
     from latent_landscapes.spatial_profile import SpatialProfileCriterion
 
     failures: list[str] = []
     unavailable: list[str] = []
-    if sidecar.get("status") == "scientific_failure":
-        return outcome(["gradient audit reported a scientific failure"], [], audit=sidecar)
-    if sidecar.get("status") != "available":
+    if sidecar.get("schema") != "sprint2-free-gradient-v2":
+        return outcome([], ["fresh qualification requires the v2 gradient evidence"])
+    if sidecar.get("status") not in ("available", "scientific_failure"):
         return outcome([], ["gradient audit is unavailable"], audit=sidecar)
     try:
-        if sidecar["schema"] != "sprint2-free-gradient-v1":
-            raise ValueError("wrong gradient schema")
         checks = sidecar["checks"]
-        keys = [(row["search"], row["regime"], finite(row["step_scale"])) for row in checks]
+        stencils = {(r["search"], r["regime"], finite(r["step_scale"])): r for r in checks}
         expected = {
             (s, r, d)
             for s in ("dense", "lean")
             for r in ("standard", "tight")
             for d in (1e-4, 3e-5)
         }
-        if len(keys) != len(expected) or set(keys) != expected:
+        if len(checks) != len(expected) or stencils.keys() != expected:
             raise ValueError("gradient evidence must cover both searches/regimes and step sizes")
-        for row in checks:
-            label = f"{row['search']}/{row['regime']}/{row['step_scale']}"
-            free = view_of(dense if row["search"] == "dense" else lean, f"spatial.{row['regime']}")[
-                "free"
-            ]
+        for search, regime in sorted({(s, r) for s, r, _ in expected}):
+            label = f"{search}/{regime}"
+            free = view_of(dense if search == "dense" else lean, f"spatial.{regime}")["free"]
             family = free["selected_family"]
             names = [
                 "alpha",
@@ -328,39 +353,38 @@ def gradient_check(sidecar: Json, dense: Json, lean: Json) -> Json:
                 "detection_sd",
             ]
             theta = free[family]["parameters"]
-            if (
-                row["family"] != family
-                or row["coordinates"] != names
-                or row["reoptimized"] is not True
-            ):
-                raise ValueError(f"{label}: wrong branch/coordinates or no reoptimisation")
-            if row["parameters"] != theta:
-                raise ValueError(f"{label}: wrong parameter point")
-            arrays = [row[k] for k in ("analytic", "finite_difference", "steps", "stencils")]
-            if any(len(v) != len(names) for v in arrays):
-                raise ValueError(f"{label}: missing gradient components")
+            large, small = (stencils[search, regime, scale] for scale in (1e-4, 3e-5))
+            for row in (large, small):
+                if (
+                    row["family"] != family
+                    or row["coordinates"] != names
+                    or row["parameters"] != theta
+                    or row["reoptimized"] is not True
+                ):
+                    raise ValueError(f"{label}: wrong fitted point, coordinates or reoptimisation")
+                fields = (
+                    "analytic",
+                    "finite_difference",
+                    "steps",
+                    "stencils",
+                    "stencil_evaluations",
+                )
+                if any(len(row[k]) != len(names) for k in fields):
+                    raise ValueError(f"{label}: missing gradient components")
+            if large["analytic"] != small["analytic"]:
+                raise ValueError(f"{label}: analytic gradient changed between steps")
             bounds = SpatialProfileCriterion._bounds(None, family == "sigma_zero")
             for i, (name, (lower, upper)) in enumerate(zip(names, bounds, strict=True)):
                 value = finite(theta[name])
-                step = finite(row["steps"][i])
-                expected_step = finite(row["step_scale"]) * max(1.0, abs(value))
-                if not math.isclose(step, expected_step, rel_tol=1e-12, abs_tol=1e-15):
-                    raise ValueError(f"{label}: unexpected finite-difference step")
-                stencil = (
-                    "forward_second_order"
-                    if value - step < lower
-                    else "backward_second_order"
-                    if value + step > upper
-                    else "central"
-                )
-                if row["stencils"][i] != stencil:
-                    raise ValueError(f"{label}: invalid boundary stencil")
-                if not lower <= value <= upper:
-                    raise ValueError(f"{label}: parameter outside bounds")
-                a, b = finite(row["analytic"][i]), finite(row["finite_difference"][i])
-                if abs(a - b) > 1e-5 + 1e-4 * max(abs(a), abs(b)):
-                    failures.append(f"{label}: {name} raw derivative disagrees")
-    except (KeyError, TypeError, ValueError, OverflowError) as error:
+                hl, dl = raw_stencil(large, i, value, lower, upper)
+                hs, ds = raw_stencil(small, i, value, lower, upper)
+                reference = finite(ds + (ds - dl) / ((hl / hs) ** 2 - 1.0))
+                analytic = finite(large["analytic"][i])
+                if abs(analytic - reference) > 1e-5 + 1e-4 * max(abs(analytic), abs(reference)):
+                    failures.append(f"{label}: {name} gradient disagrees with Richardson reference")
+        if sidecar["status"] == "scientific_failure" and not failures:
+            raise ValueError("reported gradient failure cannot be reproduced")
+    except (KeyError, TypeError, ValueError, ArithmeticError) as error:
         unavailable.append(str(error))
     return outcome(failures, unavailable)
 

@@ -186,7 +186,7 @@ def test_raw_gradient_uses_reoptimised_inward_and_central_stencils(
     result = audit.gradient_check(
         criterion, {"family": family, "parameters": params, "criterion": value}, scale
     )
-    assert all(result["component_passed"])
+    assert all(result["raw_component_passed"])
     assert result["stencils"][0:2] == ["forward_second_order", "backward_second_order"]
     assert result["stencils"][-2:] == ["backward_second_order", "central"]
     assert result["analytic"][0] == -24.0
@@ -211,6 +211,22 @@ def test_gradient_failed_stencil_is_unavailable(audit: Any) -> None:
         audit.gradient_check(
             criterion, {"family": "sigma_zero", "parameters": params, "criterion": value}, 1e-4
         )
+
+
+def test_richardson_uses_each_coordinates_actual_step_ratio(audit: Any) -> None:
+    def stencil(steps: list[float]) -> dict[str, Any]:
+        return {
+            "coordinates": ["alpha", "beta"],
+            "analytic": [2.0, -7.0],
+            "stencils": ["central", "forward_second_order"],
+            "steps": steps,
+            "finite_difference": [2.0 + 5 * steps[0] ** 2, -7.0 - 4 * steps[1] ** 2],
+            "raw_component_passed": [False, False],
+        }
+
+    result = audit.richardson_check(stencil([0.4, 0.2]), stencil([0.1, 0.1]))
+    np.testing.assert_allclose(result["reference"], [2.0, -7.0], atol=1e-14, rtol=0)
+    assert result["component_passed"] == [True, True]
 
 
 def test_original_anchor_keeps_score_but_reports_probe_failure(audit: Any) -> None:
@@ -587,28 +603,79 @@ def test_pair_journal_retries_execution_errors_and_refuses_a_changed_prefix(
         pass
 
 
-def test_gradient_sidecar_covers_eight_checks_and_matches_reducer(
-    audit: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize(
+    ("case", "audit_status", "gate_status"),
+    [
+        ("accurate", "available", "passed"),
+        ("biased", "scientific_failure", "failed"),
+        ("missing_small", "unavailable", "indeterminate"),
+    ],
+)
+def test_reoptimised_gradient_against_richardson_at_both_bounds(
+    audit: Any,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    case: str,
+    audit_status: str,
+    gate_status: str,
 ) -> None:
     dense, lean = evidence(audit, "dense"), evidence(audit, "lean")
+    centre = np.array([-5.0, 2.0 - 1e-4, 1.5, 6e-5])
     for item in (dense, lean):
         for regime in ("standard", "tight"):
             free = audit.view_of(item.receipt, f"spatial.{regime}")["free"]
             row = free[free["selected_family"]]
-            criterion = QuadraticCriterion(audit)
-            row["criterion"] = criterion.evaluate(
-                np.array(list(row["parameters"].values())), nuisance_fd=False
-            ).criterion
+            row["parameters"].update(beta=centre[1], detection_sd=centre[-1])
+            row["criterion"] = 0.0
+
+    class CubicCriterion:
+        _bounds = staticmethod(audit.fit.SpatialProfileCriterion._bounds)
+
+        def evaluate_sigma_zero(self, point: np.ndarray, *, nuisance_fd: bool) -> Any:
+            delta = point - centre
+            if case == "missing_small" and not nuisance_fd and math.isclose(delta[-1], 3e-5):
+                raise FloatingPointError("small inward stencil unavailable")
+            analytic = 60_000 * delta**2
+            if case == "biased":
+                analytic[-1] += 3e-5
+            return SimpleNamespace(
+                success=True, criterion=20_000 * np.sum(delta**3), criterion_gradient=analytic
+            )
 
     class Probe:
         def __init__(self, item: Any, output: Path):
-            self.search = SimpleNamespace(criterion=QuadraticCriterion(audit))
+            self.search = SimpleNamespace(criterion=CubicCriterion())
 
     monkeypatch.setattr(audit, "Probe", Probe)
     monkeypatch.setattr(audit.Evidence, "verify_unchanged", lambda self: None)
     result = audit.audit_gradients(dense, lean, tmp_path)
-    assert result["status"] == "available", result
+    assert result["schema"] == "sprint2-free-gradient-v2"
+    assert result["status"] == audit_status, result
+    assert result["raw_rule_passed"] is (None if case == "missing_small" else False)
     assert len(result["checks"]) == 8
     reducer = importlib.import_module("summarise_sprint2_qualification")
     checked = reducer.gradient_check(result, dense.receipt, lean.receipt)
-    assert checked["passed"], checked
+    assert checked["status"] == gate_status, checked
+    if case == "missing_small":
+        assert not result["richardson"]
+        assert all("error" in c for c in result["checks"] if c["step_scale"] == 3e-5)
+        return
+    assert len(result["richardson"]) == 4
+    for comparison in result["richardson"]:
+        assert comparison["raw_rule_passed"] is False
+        np.testing.assert_allclose(comparison["reference"], 0.0, atol=1e-10)
+    for row in result["checks"]:
+        assert row["stencils"] == [
+            "central",
+            "backward_second_order",
+            "central",
+            "forward_second_order",
+        ]
+        if case == "accurate":
+            assert not row["raw_component_passed"][-1]
+    if case == "accurate":
+        small = next(c for c in result["checks"] if c["step_scale"] == 3e-5)
+        small["stencils"][-1] = "central"
+        assert (
+            reducer.gradient_check(result, dense.receipt, lean.receipt)["status"] == "indeterminate"
+        )

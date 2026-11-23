@@ -109,7 +109,7 @@ def anchors(module: Any, left: dict[str, Any], right: dict[str, Any]) -> dict[st
 
 def gradient(module: Any, left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
     result: dict[str, Any] = {
-        "schema": "sprint2-free-gradient-v1",
+        "schema": "sprint2-free-gradient-v2",
         "status": "available",
         "checks": [],
     }
@@ -136,6 +136,10 @@ def gradient(module: Any, left: dict[str, Any], right: dict[str, Any]) -> dict[s
                             "central",
                             "forward_second_order",
                             "central",
+                        ],
+                        "stencil_evaluations": [
+                            {"offsets": offsets, "criterion": [0.0] * len(offsets)}
+                            for offsets in ([-1, 1], [-1, 1], [-1, 1], [0, 1, 2], [-1, 1])
                         ],
                     }
                 )
@@ -300,17 +304,30 @@ def test_anchor_discovered_failure_is_scientific_not_missing(reducer: Any) -> No
     assert result["audit"]["failures"] == ["new peak"]
 
 
-def test_gradient_requires_both_steps_and_inward_raw_boundary_derivative(reducer: Any) -> None:
+def test_gradient_requires_both_steps_and_inward_boundary_derivative(reducer: Any) -> None:
     left, right = receipt(reducer, "dense"), receipt(reducer)
     sidecar = gradient(reducer, left, right)
     assert reducer.gradient_check(sidecar, left, right)["passed"]
-    sidecar["checks"][0]["finite_difference"][3] = 0.01
+    for row in sidecar["checks"][:2]:
+        row["analytic"][3] = 0.01
     assert reducer.gradient_check(sidecar, left, right)["status"] == "failed"
     sidecar["checks"][0]["stencils"][3] = "central"
     assert reducer.gradient_check(sidecar, left, right)["status"] == "indeterminate"
     sidecar = gradient(reducer, left, right)
     sidecar["checks"].pop()
     assert reducer.gradient_check(sidecar, left, right)["status"] == "indeterminate"
+
+
+def test_gradient_requires_v2_and_verifiable_raw_ordinates(reducer: Any) -> None:
+    fit = receipt(reducer)
+    sidecar = gradient(reducer, fit, fit)
+    sidecar["checks"][0]["finite_difference"][0] = 0.1
+    assert reducer.gradient_check(sidecar, fit, fit)["status"] == "indeterminate"
+    sidecar = gradient(reducer, fit, fit)
+    sidecar["schema"] = "sprint2-free-gradient-v1"
+    for status in ("available", "scientific_failure"):
+        sidecar["status"] = status
+        assert reducer.gradient_check(sidecar, fit, fit)["status"] == "indeterminate"
 
 
 def test_gradient_missing_status_cannot_be_success(reducer: Any) -> None:
