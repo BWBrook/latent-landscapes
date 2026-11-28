@@ -38,3 +38,6 @@ febd7e686b208dc9272b9de5aadf2cda983be73cec11cf6684151fffc302003e  docs/evidence/
 
 # Terminal scorer, reconciled accounts, ten complete pairs and the unfinished pair's original checkpoint chain.
 87c66c60d4614d352cb888d9f847bfc2238c76e3f504880c43c1e5787684e83d  artifacts/sprint2/rehearsal-20261128/terminal-rehearsal.tar.gz
+
+# Decision 3909 cutoff study, local replay checks, native CPU configuration and the final PBS dependency graph.
+2de17046e9e4152331f0b95bc5e16ca9c50f6eed6a7e2b3cdd05f97cb1e6165d  artifacts/sprint2/speed-20261128/3909-benchmark-cutoff-and-launch.tar.gz

@@ -1,3 +1,11 @@
+## Decision 3909 rejected the proposed cutoff — 28 November 2026
+
+All 18 old qualification banks failed the registered derivative comparison at x = 5.01. The first extension failed 10,340 of 108,864 component comparisons, with a maximum absolute discrepancy of 6.52 × 10⁻¹³ among those failures. There is no eligible Y to time or re-accept. The existing X workflow needs a ceiling of at least 28,979 one-core hours and a change to the longest pair’s segment policy. The 17,000-hour ceiling and the hold on the fresh panel stand. [Result and numerical witnesses](docs/evidence/paper1-sprint2-speed-2026-11-28/28-november.md)
+
+PBS 885904 assesses X's 726-call census and fixed-vector reproduction. The single end-mail job **885905** waits for that assessment and the Intel and AMD pilot fits. One-core AMD capacity was fully occupied at launch. At notification, verify the native receipts and compare the two fit runtimes with the 1,196.53-second M4 result. [Registration and exact sampling plan](docs/evidence/paper1-sprint2-speed-2026-11-28/registration.md)
+
+Next: Codex — reconcile 885905 and take the completed evidence and the X fallback to Barry.
+
 ## Scorer 883097 finished with eight complete verdicts — 28 November 2026
 
 The nine-case rehearsal closed with one missing dense/lean comparison. Corridor-0, increased heterogeneity, arm C saved 726 of 2,004 ordered evaluations across its three 48-hour segments. Every completed paired audit passed. The nine original raw-gradient failures stand and the required descriptive screen finished indeterminate. All 45 rehearsal jobs are terminal. Two accounted walltime overruns triggered the ledger hold. [Terminal evidence](docs/evidence/paper1-sprint2-rehearsal-2026-11-22/28-november.md)

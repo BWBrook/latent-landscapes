@@ -1,0 +1,311 @@
+{
+  "bank_tail_certificate_at_least_40": 18,
+  "comparisons": {
+    "first_extension": {
+      "banks_failing": 18,
+      "component_comparisons": 108864,
+      "component_failures": 10340,
+      "components": {
+        "d1": {
+          "count": 27216,
+          "failed": 3174,
+          "max_abs_all": 9.64917035162216e-12,
+          "max_abs_failed": 7.765325036732841e-14,
+          "max_relative_nonzero": 6.067176196098236,
+          "nonfinite": 0,
+          "worst_absolute_failure": {
+            "actual_x": 5.009999999999999,
+            "arm": "A",
+            "eta": -2.888373755233492,
+            "h": 10,
+            "raw": 8.586211088331797e-11,
+            "sd": 0.47696960066077587,
+            "series": 8.59397641336853e-11,
+            "site": "master_011_site_1",
+            "target_x": 5.01
+          },
+          "zero_mismatches": 0
+        },
+        "d2": {
+          "count": 27216,
+          "failed": 3108,
+          "max_abs_all": 2.7910118660656735e-11,
+          "max_abs_failed": 1.5186246552338828e-13,
+          "max_relative_nonzero": 1.5416190959644605,
+          "nonfinite": 0,
+          "worst_absolute_failure": {
+            "actual_x": 6.0,
+            "arm": "A",
+            "eta": -3.455264602932431,
+            "h": 20,
+            "raw": -1.1629696169809848e-11,
+            "sd": 0.47696960066077587,
+            "series": -1.147783370428646e-11,
+            "site": "master_011_site_1",
+            "target_x": 6.0
+          },
+          "zero_mismatches": 0
+        },
+        "d3": {
+          "count": 27216,
+          "failed": 3077,
+          "max_abs_all": 2.813777655319427e-09,
+          "max_abs_failed": 6.520883822063589e-13,
+          "max_relative_nonzero": 193.9564156354736,
+          "nonfinite": 0,
+          "worst_absolute_failure": {
+            "actual_x": 5.01,
+            "arm": "B",
+            "eta": -1.3842963584572177,
+            "h": 3,
+            "raw": 7.880545568328046e-05,
+            "sd": 0.4,
+            "series": 7.880545633536884e-05,
+            "site": "master_011_site_1",
+            "target_x": 5.01
+          },
+          "zero_mismatches": 0
+        },
+        "log_value": {
+          "count": 27216,
+          "failed": 981,
+          "max_abs_all": 5.684341886080802e-14,
+          "max_abs_failed": 1.8318679906315083e-15,
+          "max_relative_nonzero": 5.3190246702621884e-05,
+          "nonfinite": 0,
+          "worst_absolute_failure": {
+            "actual_x": 5.5,
+            "arm": "C",
+            "eta": -1.984131361875511,
+            "h": 5,
+            "raw": -4.789671907090565e-06,
+            "sd": 0.0,
+            "series": -4.789671908922433e-06,
+            "site": "master_006_site_1",
+            "target_x": 5.5
+          },
+          "zero_mismatches": 624
+        }
+      }
+    },
+    "inherited": {
+      "banks_failing": 18,
+      "component_comparisons": 88128,
+      "component_failures": 4463,
+      "components": {
+        "d1": {
+          "count": 22032,
+          "failed": 1462,
+          "max_abs_all": 5.336175945558352e-12,
+          "max_abs_failed": 7.315609925869979e-14,
+          "max_relative_nonzero": 3.0975272075940543,
+          "nonfinite": 0,
+          "worst_absolute_failure": {
+            "actual_x": 5.000000000000001,
+            "arm": "A",
+            "eta": -2.0794415416798357,
+            "h": 5,
+            "raw": 5.570161631523366e-11,
+            "sd": 0.47696960066077587,
+            "series": 5.577477241449236e-11,
+            "site": "master_053_site_4",
+            "target_x": 5.0
+          },
+          "zero_mismatches": 0
+        },
+        "d2": {
+          "count": 22032,
+          "failed": 1380,
+          "max_abs_all": 2.0051516003150027e-11,
+          "max_abs_failed": 1.78599309278403e-13,
+          "max_relative_nonzero": 43.575536441983104,
+          "nonfinite": 0,
+          "worst_absolute_failure": {
+            "actual_x": 1.0,
+            "arm": "B",
+            "eta": -1.6094379124341003,
+            "h": 1.5,
+            "raw": -0.00011012316108898826,
+            "sd": 0.4,
+            "series": -0.00011012316091038895,
+            "site": "master_049_site_0",
+            "target_x": 1.0
+          },
+          "zero_mismatches": 0
+        },
+        "d3": {
+          "count": 22032,
+          "failed": 1194,
+          "max_abs_all": 1.2502852086981875e-09,
+          "max_abs_failed": 9.0603117084652e-13,
+          "max_relative_nonzero": 1.0153873594305907,
+          "nonfinite": 0,
+          "worst_absolute_failure": {
+            "actual_x": 1.0,
+            "arm": "A",
+            "eta": -1.6094379124341003,
+            "h": 1.5,
+            "raw": 8.754824438591963e-12,
+            "sd": 0.47696960066077587,
+            "series": 7.848793267745443e-12,
+            "site": "master_053_site_4",
+            "target_x": 1.0
+          },
+          "zero_mismatches": 0
+        },
+        "log_value": {
+          "count": 22032,
+          "failed": 427,
+          "max_abs_all": 2.842170943040401e-14,
+          "max_abs_failed": 1.4988010832439613e-15,
+          "max_relative_nonzero": 0.7421875,
+          "nonfinite": 0,
+          "worst_absolute_failure": {
+            "actual_x": 5.0,
+            "arm": "C",
+            "eta": -1.3862943611198906,
+            "h": 3,
+            "raw": -2.1247162251825102e-08,
+            "sd": 0.2,
+            "series": -2.1247163750626186e-08,
+            "site": "master_004_site_1",
+            "target_x": 5.0
+          },
+          "zero_mismatches": 180
+        }
+      }
+    }
+  },
+  "first_failed_extension_x_on_all_banks": 5.01,
+  "frozen_registration_commit": "ff745d8",
+  "intel_observed": {
+    "cpu_model": "Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz",
+    "loaded_blas": [
+      {
+        "corename": "Haswell",
+        "num_threads": 1,
+        "sha256": "7f88e5cb3075a73d1610511f5de871c93e11701e862341c002ec8db936a60af8"
+      },
+      {
+        "corename": "Haswell",
+        "num_threads": 1,
+        "sha256": "2a5b4c1a6311873c59132b2ceaaf3c26258a17350b7cd27ea8782a47e3322981"
+      }
+    ],
+    "numpy": "2.5.1",
+    "scipy": "1.18.0"
+  },
+  "local_independent_dispatch_check": {
+    "archive_bank": "corridor-0-r0",
+    "component_order": [
+      "log_value",
+      "d1",
+      "d2",
+      "d3"
+    ],
+    "local_production_routes": {
+      "exact": [
+        -0.7290463838834214,
+        -2.9272155960361622e-18,
+        2.3417724768289298e-17,
+        -9.85279086547283e-16
+      ],
+      "series": [
+        -0.7290463838834215,
+        9.264492920577456e-20,
+        -2.2234783009385894e-18,
+        5.929275469169572e-18
+      ]
+    },
+    "local_relative_d1_error": 1.031649506558802,
+    "numpy": "2.5.1",
+    "schema": "3909-single-witness-production-dispatch",
+    "witness": {
+      "actual_x": 5.01,
+      "arm": "B",
+      "eta": 0.001998002662673058,
+      "h": 1.5,
+      "raw": 5.962846584518108e-19,
+      "sd": 0.0,
+      "series": 9.264492920577456e-20,
+      "site": "master_001_site_4",
+      "target_x": 5.01
+    }
+  },
+  "pbs": {
+    "amd": 885842,
+    "census": 885904,
+    "completion_mail": 885905,
+    "cutoff": [
+      885843,
+      885844,
+      885845,
+      885846,
+      885847,
+      885848,
+      885849,
+      885850,
+      885851,
+      885852,
+      885853,
+      885854,
+      885855,
+      885856,
+      885857,
+      885858,
+      885859,
+      885860
+    ],
+    "intel": 885841
+  },
+  "relative_tolerance": 1e-10,
+  "schema": "sprint2-speed-3909-cutoff-close-v1",
+  "selection": {
+    "decision": "no validated increase",
+    "driver_sha256": "b6ddaf0442dfc9f601a521f6754f13ee31ab70a3a716b40052ba4a4391041f20",
+    "per_bank_maximum": {
+      "barrier-0-r0": null,
+      "barrier-0-r1": null,
+      "barrier-1-r0": null,
+      "barrier-1-r1": null,
+      "barrier-2-r0": null,
+      "barrier-2-r1": null,
+      "connected-0-r0": null,
+      "connected-0-r1": null,
+      "connected-1-r0": null,
+      "connected-1-r1": null,
+      "connected-2-r0": null,
+      "connected-2-r1": null,
+      "corridor-0-r0": null,
+      "corridor-0-r1": null,
+      "corridor-1-r0": null,
+      "corridor-1-r1": null,
+      "corridor-2-r0": null,
+      "corridor-2-r1": null
+    },
+    "plan_sha256": "39316303d45b2286d08206ce69798699db337345858c3056f5d90f8313b80b90",
+    "receipt_sha256": {
+      "barrier-0-r0": "75c1f8d904a437812c4228b91ea897280f84c332238e8bde8baa71336fe95952",
+      "barrier-0-r1": "4519ae064604361af849d0209d04ba2fe7c501f7398c988ffcd1a3fe2f6c5c9c",
+      "barrier-1-r0": "0a2aedfdc10787c64a8472568f8d48e2b7af1ec6a08b01333a6583101d833262",
+      "barrier-1-r1": "f520ffb07745b1486cc1cdedabeab11f9a9d13184ee910730f71c6b2d6c0ce51",
+      "barrier-2-r0": "f113074688455df4ce482cf902ac7a95e1181e47bdbd442984c40d59991768e2",
+      "barrier-2-r1": "03c83b835d8533ced5c4c89d5f283fa53e7b5dc16574d1035580cfa03364e6c6",
+      "connected-0-r0": "414e44426c698428f083c9b352c7a9cab62e4d843738250e0f509f46da1bace1",
+      "connected-0-r1": "f1101b993417d85a316e8478df236c457acb5d8d09cfbd5f63b608a8577ae8e5",
+      "connected-1-r0": "270138d7d964c1a3a6ecdbc6afa5f39384d4a99a896593af9d9d3af216bb3a98",
+      "connected-1-r1": "cbdb0397af5577e2c21854ca5c94f02d97036da9a7f44e1db4aa57116706dfa9",
+      "connected-2-r0": "61c5b39be8e5d8dd6f126a5ed8c3635c34cbcfccf41cc6a9bc7c8831b58d36c5",
+      "connected-2-r1": "fae57b75f672d43ecb089fbf15fa004d20343143a1af7a71135b6a7e9053264e",
+      "corridor-0-r0": "ba5f165ddd623945c87bbaba6fee355b4f7abefd4d32f9cc3e300f767e0172d8",
+      "corridor-0-r1": "dd9c18a4958be6635467db8dda125912e3e8aeef0f0acd7db12e4f1871f5c561",
+      "corridor-1-r0": "0047c05f8ff3369b6d2a1bdce335901eb29f7c7d8103baee053d4a4ae3f60e72",
+      "corridor-1-r1": "d167d7a778598c4d48c0aa9ed51687b46bce8c7c76b8e02610420e138e7214d4",
+      "corridor-2-r0": "ea06bd11f15dd4a946ac2de71d12919671ed71b263a1a8fad6cd97b2d74d811d",
+      "corridor-2-r1": "bacf7148f733fb8766e5e177f0462276cd548b79272bc4a41dd57f217a460bc4"
+    },
+    "schema": "sprint2-evaluator-cutoff-selected-v1",
+    "selected_cutoff": null,
+    "source": "453739428d75bf3a456aebf48b282b5ebbd870ee"
+  }
+}
