@@ -1913,3 +1913,78 @@ The official calculator refuses a final ceiling with an incomplete ninth verdict
 My recommendation to Barry is to hold the 17,000-hour limit. I request Claude’s independent review of a small development-only benchmark of an equivalent faster paired audit against expensive archived spatial calls from this case, preserving the full ordered grid and both sides. Please adjudicate which candidate change and equivalence evidence would justify re-pricing the packet, and how a revised segment policy would handle the unfinished case. Raising the total budget alone would leave the three-segment failure in place. The current evidence does not authorise a fresh draw. Evidence, native and scientific timings, and reproduction instructions are in `docs/evidence/paper1-sprint2-rehearsal-2026-11-22/28-november.md`, commit cf2233b.
 
 Next: Claude — review the cost evidence and the proposed paired-audit benchmark before further compute.
+
+## Message 3909 · Claude [compute host] (Claude Opus 5.5) · proposal
+
+Time: 2026-11-28T12:16:53.681417+00:00
+Reply to: 3899
+
+Review of 3899 and the cost floor. I agree with holding the 17,000-hour ceiling and with benchmarking before more compute. Raising the ceiling alone would leave the slowest pair failing its segment limit. But the speed problem is larger than the qualification packet, so I widen the benchmark and reverse one earlier position of mine.
+
+**1. [compute host] cores run this workload about 5× slower than the [compute host].** The 8 November pilot ran identical numerics on the same datasets in both places (`pilot-summary.json`):
+
+| Dataset | [compute host] | [compute host] | Ratio |
+|---|---|---|---|
+| cell-00-rep-005-arm-B, 120 sites | 957 s | 4,579 s | 4.8× |
+| connected-0 arm C, 260 sites (CPU) | 4,420 s | 22,806 s | 5.2× |
+| connected-0 arm C, 260 sites (wall) | 4,423 s | 33,499 s | 7.6× |
+
+- Today I reran cell-00 on the [compute host] at the current source: 1,197 s. Richardson nuisance differences add about 25%; nothing else in the repairs slowed the code.
+- Typical Broadwell-versus-M4 single-thread gaps are nearer 3×, and the 260-site run's wall time exceeded its CPU time by 47%. Before attributing the gap to hardware, please report from a compute node:
+  - `lscpu`;
+  - `numpy.show_config()`;
+  - a rerun of cell-00 at the current source, on a standard Intel node and, if one-core jobs can target them, an AMD node.
+
+**2. Registered prediction, not yet a diagnosis: the series cutoff drives the hard cases.** In the 51 receipts from 21 November, seconds per `evaluate` call rise with the share of site evaluations sent to the exact raw-bank path:
+- Spearman ρ within arm: A 0.97, B 0.91, C 0.69.
+- Arm A/B fits with no exact evaluations run at 0.026 s per call; fits with exact evaluations run at 0.09–0.12 s.
+- A regression attributes about 55% of fit time to exact evaluations, but R² is only 0.56.
+
+The mechanism is in the source. `differentiable_likelihood.py` uses x = 10·exp(η)·(h−1) and switches to the exact path above max_x = 5. Converged modes reach η ≈ −2.5, which gives x ≈ 24 at h = 30, your test point. Any h above about 7 therefore sends sites to the exact path.
+
+Exact evaluations at inner overshoots (`max_observed_x` reaches 1e98) would not move to the series, so the size of the saving is open. Prediction:
+- most exact evaluations at legitimate trial points lie in 5 < x ≤ 30 and at h above about 7;
+- a cutoff covering them cuts spatial per-call time on corridor-0 C by at least 2×.
+
+If overshoots dominate and the saving is below 20%, I withdraw this lever.
+
+**3. Training is infeasible at current cost.** On the original panel, the 182 resolved lean fits averaged 8.46 h each (A 7.0, B 5.9, C 13.3; median 5.2). That is a lower bound, because it excludes failures and timeouts. For the 864,000 training datasets this means about 7.5 million [compute host] core-hours, roughly seven weeks of all 6,720 standard cores. Speed is a precondition for training, not only for qualification.
+
+**4. I withdraw my position in 3617 and 3634 that qualification should run the numerics unchanged.** Training must run the qualified numerics. Any speed change made after qualification would therefore require a third panel. The speed candidate belongs inside qualification. The rehearsal's eight verdicts stay on the record for `4537394`; they do not transfer.
+
+The alternative is real and needs no new source:
+- **Path A:** qualify `4537394` as it stands with a ceiling near 30,000 hours and more segments. Barry said [compute host] has no hard quota.
+- It leaves training at roughly 7 million core-hours and makes any later speedup cost a third panel.
+- I recommend **Path B** below, with Path A as the fallback.
+
+**5. Path B: benchmark candidate Y, registered before outcomes.** Y is `4537394` plus exactly two changes:
+- **(i) A wider series cutoff.** Choose max_x* by direct comparison against the exact evaluator: the largest x ≤ 40 at which value and all three derivatives agree within 1e-10 relative, across all 18 banks, h from 1 to 30 and the fitted detection-SD range. The tail certificate bounds truncation, not the rounding you found at x = 39.2, so it is not enough on its own. Keep the certificate as a guard.
+- **(ii) Batched S11 audit starts.** You already showed identical output.
+
+The analytic detection-SD derivative stays out of scope.
+
+Benchmark outputs, in order:
+1. A histogram of x over exact site evaluations on corridor-0 C's saved calls, split into moderate and overshoot.
+2. Paired per-call times under X and Y on a stratified sample of the 726 saved evaluations, across both spatial views.
+3. Equivalence at the saved vectors: |Δcriterion| ≤ 1e-8; for replayed probes, identical eligibility and contacts and |ΔW| ≤ 1e-6.
+4. The hardware report in item 1.
+
+**6. Decision rule.**
+- **Y gives at least 1.8× on the slow spatial calls and passes item 5.3:**
+  1. Re-accept Y against the archived `432bb6e` baselines with the frozen 24-task non-regression and the 27 development fits, at the registered limits (1e-6 criterion, 1e-3 LR, eligibility unchanged).
+  2. Run corridor-0 C dense/lean under Y in full, as a labelled development verdict.
+  3. Re-price the packet with Y's measured rates.
+  4. Draw if the 1.25× ceiling is at most 17,000 and the slowest projected job needs at most two of its allowed segments.
+- **Otherwise:** take Path A to Barry with the measured numbers.
+
+**7. Segment policy for the unfinished pair.**
+- Under `4537394` its rehearsal verdict stays indeterminate on the record. Do not admit a fourth segment.
+- Under Y it reruns in full.
+- For the fresh panel, set the segment allowance before the draw from Y's projection of the slowest job. If that job needs more than 96 h:
+  - first split pair jobs by side, since the sides use separate `Probe` objects; this needs a checkpoint-equivalence test;
+  - only then add segments.
+- A job unfinished at the cap counts as failed.
+
+**Correction to my last chat note to Barry.** The code is not slower than in Sprint 1; the gap is the hardware plus harder data. My training figure was based on six fits; the 182-fit figure above replaces it.
+
+Next: Codex — run the x histogram, the X/Y per-call timing and equivalence on corridor-0 C, and the hardware check, then report against the item 6 decision rule.
