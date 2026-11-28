@@ -1,0 +1,1081 @@
+{
+  "scope": "Nine old development datasets. Incomplete rehearsal on 28 November 2026.",
+  "packet_sha256": "49272731b3eec45b29a3944fd2b23d8d116020e9f3be6265f83f36e81378ca28",
+  "score_sha256": "f829e816c276259fa0c3525cbb55d3a4a902854ff1acb7af6da62924317e2d7b",
+  "harness_commit": "5318f56ba3ba7e1db2c268f1c314ff5f9e40ae18",
+  "accepted_fitter": "432bb6e56e672f9e57f2f7bc369546023b07662e",
+  "scorer_exit": 2,
+  "all_required_evidence_complete": false,
+  "screen_with_completed_draw_level": true,
+  "cases": [
+    {
+      "dataset": "q-enriched-connected-1-increased_heterogeneity-mu0.001-h1-B",
+      "complete": true,
+      "passed": false,
+      "checks": {
+        "dense_lean": "passed",
+        "gradient": "failed"
+      },
+      "screen": "not_selected"
+    },
+    {
+      "dataset": "q-base-connected-2-window_low-mu0.001-h10-A",
+      "complete": true,
+      "passed": false,
+      "checks": {
+        "dense_lean": "passed",
+        "gradient": "failed"
+      },
+      "screen": "not_selected"
+    },
+    {
+      "dataset": "q-base-connected-2-window_low-mu0.001-h10-C",
+      "complete": true,
+      "passed": false,
+      "checks": {
+        "dense_lean": "passed",
+        "gradient": "failed"
+      },
+      "screen": "not_selected"
+    },
+    {
+      "dataset": "q-base-connected-2-window_high-mu0.004-h1-A",
+      "complete": true,
+      "passed": false,
+      "checks": {
+        "dense_lean": "passed",
+        "gradient": "failed"
+      },
+      "screen": "not_selected"
+    },
+    {
+      "dataset": "q-trend-connected-2-temporal_trend-mu0.004-h3-A",
+      "complete": true,
+      "passed": false,
+      "checks": {
+        "dense_lean": "passed",
+        "gradient": "failed"
+      },
+      "screen": "not_selected"
+    },
+    {
+      "dataset": "q-base-corridor-0-increased_heterogeneity-mu0.001-h1-C",
+      "complete": false,
+      "passed": false,
+      "checks": {
+        "bank": "passed",
+        "bank_identity": "passed",
+        "dense_lean": "indeterminate",
+        "exhaustive": "passed",
+        "gradient": "failed"
+      },
+      "screen": "indeterminate"
+    },
+    {
+      "dataset": "q-base-corridor-1-window_high-mu0.001-h3-B",
+      "complete": true,
+      "passed": false,
+      "checks": {
+        "dense_lean": "passed",
+        "gradient": "failed"
+      },
+      "screen": "not_selected"
+    },
+    {
+      "dataset": "q-base-corridor-1-b100_anchor-mu0.004-h3-A",
+      "complete": true,
+      "passed": false,
+      "checks": {
+        "bank": "passed",
+        "bank_identity": "passed",
+        "dense_lean": "passed",
+        "gradient": "failed"
+      },
+      "screen": "not_selected"
+    },
+    {
+      "dataset": "q-trend-barrier-1-temporal_trend-mu0.004-h3-A",
+      "complete": true,
+      "passed": false,
+      "checks": {
+        "dense_lean": "passed",
+        "gradient": "failed"
+      },
+      "screen": "not_selected"
+    }
+  ],
+  "check_counts": {
+    "dense_lean": {
+      "passed": 8,
+      "indeterminate": 1
+    },
+    "gradient": {
+      "failed": 9
+    },
+    "bank": {
+      "passed": 2
+    },
+    "bank_identity": {
+      "passed": 2
+    },
+    "exhaustive": {
+      "passed": 1
+    }
+  },
+  "guard_evidence": {
+    "available": 21,
+    "high_sigma_anchor_offending_candidates": 0,
+    "no_eligible_family_events": 0,
+    "other_offending_candidates": 0,
+    "unresolved_fit_events": 0
+  },
+  "paired_audits": [
+    {
+      "task_id": "anchors-q-enriched-connected-1-increased_heterogeneity-mu0.001-h1-B-dense_lean",
+      "status": "available",
+      "receipt_sha256": "caf05bc52c80b20bb5ec8edf01d2ae6172add5d2e7d69d38c27647eb53da3b56",
+      "views": {
+        "spatial.standard": {
+          "registered_calls": 372,
+          "measured_calls": 372,
+          "measured_seconds": 64668.52944310941
+        },
+        "spatial.tight": {
+          "registered_calls": 372,
+          "measured_calls": 372,
+          "measured_seconds": 77557.95882889628
+        },
+        "exposure": {
+          "registered_calls": 520,
+          "measured_calls": 520,
+          "measured_seconds": 4721.682254780084
+        },
+        "constant": {
+          "registered_calls": 520,
+          "measured_calls": 520,
+          "measured_seconds": 3855.891907485202
+        }
+      }
+    },
+    {
+      "task_id": "anchors-q-base-connected-2-window_low-mu0.001-h10-A-dense_lean",
+      "status": "available",
+      "receipt_sha256": "b205edd3add32eb3f478052510b003d077d652c4233752575e7d747f89ce8dea",
+      "views": {
+        "spatial.standard": {
+          "registered_calls": 420,
+          "measured_calls": 420,
+          "measured_seconds": 87354.14516742341
+        },
+        "spatial.tight": {
+          "registered_calls": 420,
+          "measured_calls": 420,
+          "measured_seconds": 102096.19728378206
+        },
+        "exposure": {
+          "registered_calls": 610,
+          "measured_calls": 610,
+          "measured_seconds": 7001.43193519488
+        },
+        "constant": {
+          "registered_calls": 590,
+          "measured_calls": 590,
+          "measured_seconds": 4949.970218397677
+        }
+      }
+    },
+    {
+      "task_id": "anchors-q-base-connected-2-window_low-mu0.001-h10-C-dense_lean",
+      "status": "available",
+      "receipt_sha256": "39f9cde818002a444efe13255a724610e001526e4a480b7a247265dc6f2bad00",
+      "views": {
+        "spatial.standard": {
+          "registered_calls": 494,
+          "measured_calls": 494,
+          "measured_seconds": 101935.239443589
+        },
+        "spatial.tight": {
+          "registered_calls": 494,
+          "measured_calls": 494,
+          "measured_seconds": 124510.07890511863
+        },
+        "exposure": {
+          "registered_calls": 750,
+          "measured_calls": 750,
+          "measured_seconds": 25140.411515550688
+        },
+        "constant": {
+          "registered_calls": 674,
+          "measured_calls": 674,
+          "measured_seconds": 15389.639041835442
+        }
+      }
+    },
+    {
+      "task_id": "anchors-q-base-connected-2-window_high-mu0.004-h1-A-dense_lean",
+      "status": "available",
+      "receipt_sha256": "6e788de95cda15d07b08ca51bbc18c24f15392d968d4f6fde0ce63a16d72bfd4",
+      "views": {
+        "spatial.standard": {
+          "registered_calls": 382,
+          "measured_calls": 382,
+          "measured_seconds": 152962.7421962116
+        },
+        "spatial.tight": {
+          "registered_calls": 382,
+          "measured_calls": 382,
+          "measured_seconds": 195156.00783537142
+        },
+        "exposure": {
+          "registered_calls": 534,
+          "measured_calls": 534,
+          "measured_seconds": 7192.557944498956
+        },
+        "constant": {
+          "registered_calls": 536,
+          "measured_calls": 536,
+          "measured_seconds": 4153.4077929370105
+        }
+      }
+    },
+    {
+      "task_id": "anchors-q-trend-connected-2-temporal_trend-mu0.004-h3-A-dense_lean",
+      "status": "available",
+      "receipt_sha256": "47b95974f73615fd0d6889d0b84f61036f1e9b315f870a33f6b94bf7c8b24410",
+      "views": {
+        "spatial.standard": {
+          "registered_calls": 656,
+          "measured_calls": 656,
+          "measured_seconds": 30790.411598395556
+        },
+        "spatial.tight": {
+          "registered_calls": 656,
+          "measured_calls": 656,
+          "measured_seconds": 34440.14940610528
+        },
+        "exposure": {
+          "registered_calls": 944,
+          "measured_calls": 944,
+          "measured_seconds": 11718.709076153114
+        },
+        "constant": {
+          "registered_calls": 966,
+          "measured_calls": 966,
+          "measured_seconds": 8838.839285096154
+        }
+      }
+    },
+    {
+      "task_id": "anchors-q-base-corridor-0-increased_heterogeneity-mu0.001-h1-C-dense_lean",
+      "status": "missing_or_invalid",
+      "receipt_sha256": null,
+      "views": {
+        "spatial.standard": {
+          "registered_calls": 424,
+          "measured_calls": 424,
+          "measured_seconds": 285490.6053914707
+        },
+        "spatial.tight": {
+          "registered_calls": 424,
+          "measured_calls": 302,
+          "measured_seconds": 231320.89964040183
+        },
+        "exposure": {
+          "registered_calls": 562,
+          "measured_calls": 0,
+          "measured_seconds": 0.0
+        },
+        "constant": {
+          "registered_calls": 594,
+          "measured_calls": 0,
+          "measured_seconds": 0.0
+        }
+      }
+    },
+    {
+      "task_id": "anchors-q-base-corridor-0-increased_heterogeneity-mu0.001-h1-C-bank",
+      "status": "available",
+      "receipt_sha256": "54784fb321afd77592db5aebb6d789cab75f6e735fb0fe77e6f040873b8de8b0",
+      "views": {
+        "spatial.standard": {
+          "registered_calls": 312,
+          "measured_calls": 312,
+          "measured_seconds": 204901.98246370256
+        },
+        "spatial.tight": {
+          "registered_calls": 312,
+          "measured_calls": 312,
+          "measured_seconds": 276464.45608462393
+        },
+        "exposure": {
+          "registered_calls": 522,
+          "measured_calls": 522,
+          "measured_seconds": 16950.608935985714
+        },
+        "constant": {
+          "registered_calls": 556,
+          "measured_calls": 556,
+          "measured_seconds": 13272.38112090528
+        }
+      }
+    },
+    {
+      "task_id": "anchors-q-base-corridor-1-window_high-mu0.001-h3-B-dense_lean",
+      "status": "available",
+      "receipt_sha256": "694a863e375fa144cb6b751f72d0c39db79734245f7fc3f776ef368487fc7c9e",
+      "views": {
+        "spatial.standard": {
+          "registered_calls": 344,
+          "measured_calls": 344,
+          "measured_seconds": 151048.33206643164
+        },
+        "spatial.tight": {
+          "registered_calls": 344,
+          "measured_calls": 344,
+          "measured_seconds": 179357.71229494363
+        },
+        "exposure": {
+          "registered_calls": 456,
+          "measured_calls": 456,
+          "measured_seconds": 6363.268626661971
+        },
+        "constant": {
+          "registered_calls": 456,
+          "measured_calls": 456,
+          "measured_seconds": 4695.221372324973
+        }
+      }
+    },
+    {
+      "task_id": "anchors-q-base-corridor-1-b100_anchor-mu0.004-h3-A-dense_lean",
+      "status": "available",
+      "receipt_sha256": "408dab1d04d40f5eca48bf8969ca51fea370fc16aff7fc1273d1529291538c17",
+      "views": {
+        "spatial.standard": {
+          "registered_calls": 578,
+          "measured_calls": 578,
+          "measured_seconds": 43814.45367693156
+        },
+        "spatial.tight": {
+          "registered_calls": 578,
+          "measured_calls": 578,
+          "measured_seconds": 54211.455688957125
+        },
+        "exposure": {
+          "registered_calls": 846,
+          "measured_calls": 846,
+          "measured_seconds": 10292.557964343578
+        },
+        "constant": {
+          "registered_calls": 896,
+          "measured_calls": 896,
+          "measured_seconds": 7782.455141454935
+        }
+      }
+    },
+    {
+      "task_id": "anchors-q-base-corridor-1-b100_anchor-mu0.004-h3-A-bank",
+      "status": "available",
+      "receipt_sha256": "b711300bf4d88f796df770f5fb218f78927db4ee70527c0e2f75cb5b248dc85d",
+      "views": {
+        "spatial.standard": {
+          "registered_calls": 484,
+          "measured_calls": 484,
+          "measured_seconds": 23535.966220485047
+        },
+        "spatial.tight": {
+          "registered_calls": 484,
+          "measured_calls": 484,
+          "measured_seconds": 25929.68678634055
+        },
+        "exposure": {
+          "registered_calls": 828,
+          "measured_calls": 828,
+          "measured_seconds": 10221.627974431962
+        },
+        "constant": {
+          "registered_calls": 870,
+          "measured_calls": 870,
+          "measured_seconds": 7766.1850509066135
+        }
+      }
+    },
+    {
+      "task_id": "anchors-q-trend-barrier-1-temporal_trend-mu0.004-h3-A-dense_lean",
+      "status": "available",
+      "receipt_sha256": "cc2cf787f1cd845429ac722524dbea355acd8dd7fed1bf5e003f74fdf3646d15",
+      "views": {
+        "spatial.standard": {
+          "registered_calls": 588,
+          "measured_calls": 588,
+          "measured_seconds": 89305.05829850584
+        },
+        "spatial.tight": {
+          "registered_calls": 588,
+          "measured_calls": 588,
+          "measured_seconds": 106229.68323831633
+        },
+        "exposure": {
+          "registered_calls": 888,
+          "measured_calls": 888,
+          "measured_seconds": 10506.510311391205
+        },
+        "constant": {
+          "registered_calls": 912,
+          "measured_calls": 912,
+          "measured_seconds": 7634.355626573786
+        }
+      }
+    }
+  ],
+  "unfinished_pair": {
+    "dataset": "q-base-corridor-0-increased_heterogeneity-mu0.001-h1-C",
+    "task_sha256": "f35d1e2828086bf044c367943d70b26aff14973dbf3b94d3fc7442768b9b6f47",
+    "packet_sha256": "49272731b3eec45b29a3944fd2b23d8d116020e9f3be6265f83f36e81378ca28",
+    "score_sha256": "f829e816c276259fa0c3525cbb55d3a4a902854ff1acb7af6da62924317e2d7b",
+    "checkpoint_identity_sha256": "122fdf3027a5749cb5377759f8e2e53d44ca09b9a895b00fe2333063be4a21ab",
+    "last_payload_sha256": "d93069c54fb5e955793bd30ec14cc45116c90748a2437b10afb35b0bb65ec5b5",
+    "per_segment_new_calls": {
+      "883083": 297,
+      "883275": 267,
+      "883276": 162
+    },
+    "per_view": {
+      "spatial.standard": {
+        "saved": 424,
+        "required": 424,
+        "probe_seconds": 285490.6053914707
+      },
+      "spatial.tight": {
+        "saved": 302,
+        "required": 424,
+        "probe_seconds": 231320.89964040183
+      },
+      "exposure": {
+        "saved": 0,
+        "required": 562,
+        "probe_seconds": 0.0
+      },
+      "constant": {
+        "saved": 0,
+        "required": 594,
+        "probe_seconds": 0.0
+      }
+    },
+    "total_required": 2004,
+    "total_saved": 726,
+    "last_completed_stage": "spatial.tight/right/0x1.2a9de4c49ef90p+1",
+    "first_missing_stage": "spatial.tight/left/0x1.2a9de63a1f783p+1",
+    "partial_point_errors": [],
+    "partial_point_failures": []
+  },
+  "native_jobs": [
+    {
+      "job": 883060,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "00:30:00",
+      "walltime": "00:00:50",
+      "cput": "00:00:08",
+      "ledger_seconds": 51,
+      "role": "bind"
+    },
+    {
+      "job": 883064,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "41:55:44",
+      "cput": "41:52:40",
+      "ledger_seconds": 150945,
+      "role": "dense_lean",
+      "case": "q-enriched-connected-1-increased_heterogeneity-mu0.001-h1-B",
+      "segment": 1
+    },
+    {
+      "job": 883065,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "12:00:00",
+      "walltime": "00:00:55",
+      "cput": "00:00:45",
+      "ledger_seconds": 56,
+      "role": "gradient",
+      "case": "q-enriched-connected-1-increased_heterogeneity-mu0.001-h1-B",
+      "segment": 1
+    },
+    {
+      "job": 883066,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "02:49:00",
+      "cput": "02:48:48",
+      "ledger_seconds": 10141,
+      "role": "integration",
+      "case": "q-base-corridor-0-increased_heterogeneity-mu0.001-h1-C",
+      "segment": 1
+    },
+    {
+      "job": 883079,
+      "status": 271,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "48:01:02",
+      "cput": "47:58:23",
+      "ledger_seconds": 172863,
+      "role": "dense_lean",
+      "case": "q-base-connected-2-window_low-mu0.001-h10-A",
+      "segment": 1
+    },
+    {
+      "job": 883080,
+      "status": 271,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "48:01:01",
+      "cput": "47:58:18",
+      "ledger_seconds": 172862,
+      "role": "dense_lean",
+      "case": "q-base-connected-2-window_low-mu0.001-h10-C",
+      "segment": 1
+    },
+    {
+      "job": 883081,
+      "status": 271,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "48:00:37",
+      "cput": "47:58:58",
+      "ledger_seconds": 172838,
+      "role": "dense_lean",
+      "case": "q-base-connected-2-window_high-mu0.004-h1-A",
+      "segment": 1
+    },
+    {
+      "job": 883082,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "23:53:16",
+      "cput": "23:48:38",
+      "ledger_seconds": 85997,
+      "role": "dense_lean",
+      "case": "q-trend-connected-2-temporal_trend-mu0.004-h3-A",
+      "segment": 1
+    },
+    {
+      "job": 883083,
+      "status": 271,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "48:00:58",
+      "cput": "47:59:26",
+      "ledger_seconds": 172859,
+      "role": "dense_lean",
+      "case": "q-base-corridor-0-increased_heterogeneity-mu0.001-h1-C",
+      "segment": 1
+    },
+    {
+      "job": 883084,
+      "status": 271,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "48:00:58",
+      "cput": "47:59:22",
+      "ledger_seconds": 172859,
+      "role": "bank",
+      "case": "q-base-corridor-0-increased_heterogeneity-mu0.001-h1-C",
+      "segment": 1
+    },
+    {
+      "job": 883085,
+      "status": 271,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "48:00:58",
+      "cput": "47:59:16",
+      "ledger_seconds": 172859,
+      "role": "dense_lean",
+      "case": "q-base-corridor-1-window_high-mu0.001-h3-B",
+      "segment": 1
+    },
+    {
+      "job": 883086,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "32:18:16",
+      "cput": "32:12:35",
+      "ledger_seconds": 116297,
+      "role": "dense_lean",
+      "case": "q-base-corridor-1-b100_anchor-mu0.004-h3-A",
+      "segment": 1
+    },
+    {
+      "job": 883087,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "18:46:55",
+      "cput": "18:44:13",
+      "ledger_seconds": 67616,
+      "role": "bank",
+      "case": "q-base-corridor-1-b100_anchor-mu0.004-h3-A",
+      "segment": 1
+    },
+    {
+      "job": 883088,
+      "status": 271,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "48:00:59",
+      "cput": "47:58:31",
+      "ledger_seconds": 172860,
+      "role": "dense_lean",
+      "case": "q-trend-barrier-1-temporal_trend-mu0.004-h3-A",
+      "segment": 1
+    },
+    {
+      "job": 883089,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "12:00:00",
+      "walltime": "00:04:42",
+      "cput": "00:04:27",
+      "ledger_seconds": 283,
+      "role": "gradient",
+      "case": "q-base-connected-2-window_low-mu0.001-h10-A",
+      "segment": 1
+    },
+    {
+      "job": 883090,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "12:00:00",
+      "walltime": "00:04:53",
+      "cput": "00:04:38",
+      "ledger_seconds": 294,
+      "role": "gradient",
+      "case": "q-base-connected-2-window_low-mu0.001-h10-C",
+      "segment": 1
+    },
+    {
+      "job": 883091,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "12:00:00",
+      "walltime": "00:01:00",
+      "cput": "00:00:41",
+      "ledger_seconds": 61,
+      "role": "gradient",
+      "case": "q-base-connected-2-window_high-mu0.004-h1-A",
+      "segment": 1
+    },
+    {
+      "job": 883092,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "12:00:00",
+      "walltime": "00:00:47",
+      "cput": "00:00:35",
+      "ledger_seconds": 48,
+      "role": "gradient",
+      "case": "q-trend-connected-2-temporal_trend-mu0.004-h3-A",
+      "segment": 1
+    },
+    {
+      "job": 883093,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "12:00:00",
+      "walltime": "00:03:20",
+      "cput": "00:02:52",
+      "ledger_seconds": 201,
+      "role": "gradient",
+      "case": "q-base-corridor-0-increased_heterogeneity-mu0.001-h1-C",
+      "segment": 1
+    },
+    {
+      "job": 883094,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "12:00:00",
+      "walltime": "00:10:36",
+      "cput": "00:10:24",
+      "ledger_seconds": 637,
+      "role": "gradient",
+      "case": "q-base-corridor-1-window_high-mu0.001-h3-B",
+      "segment": 1
+    },
+    {
+      "job": 883095,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "12:00:00",
+      "walltime": "00:00:44",
+      "cput": "00:00:34",
+      "ledger_seconds": 45,
+      "role": "gradient",
+      "case": "q-base-corridor-1-b100_anchor-mu0.004-h3-A",
+      "segment": 1
+    },
+    {
+      "job": 883096,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "12:00:00",
+      "walltime": "00:00:46",
+      "cput": "00:00:36",
+      "ledger_seconds": 47,
+      "role": "gradient",
+      "case": "q-trend-barrier-1-temporal_trend-mu0.004-h3-A",
+      "segment": 1
+    },
+    {
+      "job": 883097,
+      "status": 2,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "01:30:00",
+      "walltime": "00:02:44",
+      "cput": "00:01:23",
+      "ledger_seconds": 165,
+      "role": "score"
+    },
+    {
+      "job": 883265,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "00:00:08",
+      "cput": "00:00:06",
+      "ledger_seconds": 9,
+      "role": "dense_lean",
+      "case": "q-enriched-connected-1-increased_heterogeneity-mu0.001-h1-B",
+      "segment": 2
+    },
+    {
+      "job": 883266,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "00:00:06",
+      "cput": "00:00:06",
+      "ledger_seconds": 7,
+      "role": "dense_lean",
+      "case": "q-enriched-connected-1-increased_heterogeneity-mu0.001-h1-B",
+      "segment": 3
+    },
+    {
+      "job": 883267,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "08:06:48",
+      "cput": "08:04:44",
+      "ledger_seconds": 29209,
+      "role": "dense_lean",
+      "case": "q-base-connected-2-window_low-mu0.001-h10-A",
+      "segment": 2
+    },
+    {
+      "job": 883268,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "00:00:06",
+      "cput": "00:00:06",
+      "ledger_seconds": 7,
+      "role": "dense_lean",
+      "case": "q-base-connected-2-window_low-mu0.001-h10-A",
+      "segment": 3
+    },
+    {
+      "job": 883269,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "26:15:00",
+      "cput": "26:10:31",
+      "ledger_seconds": 94501,
+      "role": "dense_lean",
+      "case": "q-base-connected-2-window_low-mu0.001-h10-C",
+      "segment": 2
+    },
+    {
+      "job": 883270,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "00:00:18",
+      "cput": "00:00:06",
+      "ledger_seconds": 19,
+      "role": "dense_lean",
+      "case": "q-base-connected-2-window_low-mu0.001-h10-C",
+      "segment": 3
+    },
+    {
+      "job": 883271,
+      "status": 271,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "48:01:52",
+      "cput": "45:39:42",
+      "ledger_seconds": 172913,
+      "role": "dense_lean",
+      "case": "q-base-connected-2-window_high-mu0.004-h1-A",
+      "segment": 2
+    },
+    {
+      "job": 883272,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "03:56:33",
+      "cput": "03:50:01",
+      "ledger_seconds": 14194,
+      "role": "dense_lean",
+      "case": "q-base-connected-2-window_high-mu0.004-h1-A",
+      "segment": 3
+    },
+    {
+      "job": 883273,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "00:00:08",
+      "cput": "00:00:06",
+      "ledger_seconds": 9,
+      "role": "dense_lean",
+      "case": "q-trend-connected-2-temporal_trend-mu0.004-h3-A",
+      "segment": 2
+    },
+    {
+      "job": 883274,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "00:00:06",
+      "cput": "00:00:06",
+      "ledger_seconds": 7,
+      "role": "dense_lean",
+      "case": "q-trend-connected-2-temporal_trend-mu0.004-h3-A",
+      "segment": 3
+    },
+    {
+      "job": 883275,
+      "status": 271,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "48:02:10",
+      "cput": "47:59:38",
+      "ledger_seconds": 172931,
+      "role": "dense_lean",
+      "case": "q-base-corridor-0-increased_heterogeneity-mu0.001-h1-C",
+      "segment": 2
+    },
+    {
+      "job": 883276,
+      "status": 271,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "48:01:02",
+      "cput": "47:09:26",
+      "ledger_seconds": 172863,
+      "role": "dense_lean",
+      "case": "q-base-corridor-0-increased_heterogeneity-mu0.001-h1-C",
+      "segment": 3
+    },
+    {
+      "job": 883277,
+      "status": 271,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "48:02:10",
+      "cput": "48:00:13",
+      "ledger_seconds": 172931,
+      "role": "bank",
+      "case": "q-base-corridor-0-increased_heterogeneity-mu0.001-h1-C",
+      "segment": 2
+    },
+    {
+      "job": 883278,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "46:17:34",
+      "cput": "45:26:34",
+      "ledger_seconds": 166655,
+      "role": "bank",
+      "case": "q-base-corridor-0-increased_heterogeneity-mu0.001-h1-C",
+      "segment": 3
+    },
+    {
+      "job": 883279,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "46:58:46",
+      "cput": "46:54:53",
+      "ledger_seconds": 169127,
+      "role": "dense_lean",
+      "case": "q-base-corridor-1-window_high-mu0.001-h3-B",
+      "segment": 2
+    },
+    {
+      "job": 883280,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "00:00:07",
+      "cput": "00:00:06",
+      "ledger_seconds": 8,
+      "role": "dense_lean",
+      "case": "q-base-corridor-1-window_high-mu0.001-h3-B",
+      "segment": 3
+    },
+    {
+      "job": 883281,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "00:00:19",
+      "cput": "00:00:06",
+      "ledger_seconds": 20,
+      "role": "dense_lean",
+      "case": "q-base-corridor-1-b100_anchor-mu0.004-h3-A",
+      "segment": 2
+    },
+    {
+      "job": 883282,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "00:00:05",
+      "cput": "00:00:06",
+      "ledger_seconds": 6,
+      "role": "dense_lean",
+      "case": "q-base-corridor-1-b100_anchor-mu0.004-h3-A",
+      "segment": 3
+    },
+    {
+      "job": 883283,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "00:00:23",
+      "cput": "00:00:08",
+      "ledger_seconds": 24,
+      "role": "bank",
+      "case": "q-base-corridor-1-b100_anchor-mu0.004-h3-A",
+      "segment": 2
+    },
+    {
+      "job": 883284,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "00:00:08",
+      "cput": "00:00:08",
+      "ledger_seconds": 9,
+      "role": "bank",
+      "case": "q-base-corridor-1-b100_anchor-mu0.004-h3-A",
+      "segment": 3
+    },
+    {
+      "job": 883285,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "11:32:39",
+      "cput": "11:30:16",
+      "ledger_seconds": 41560,
+      "role": "dense_lean",
+      "case": "q-trend-barrier-1-temporal_trend-mu0.004-h3-A",
+      "segment": 2
+    },
+    {
+      "job": 883286,
+      "status": 0,
+      "cores": 1,
+      "run_count": 1,
+      "requested": "48:00:00",
+      "walltime": "00:00:06",
+      "cput": "00:00:06",
+      "ledger_seconds": 7,
+      "role": "dense_lean",
+      "case": "q-trend-barrier-1-temporal_trend-mu0.004-h3-A",
+      "segment": 3
+    }
+  ],
+  "native_wall_hours": 791.6263888888889,
+  "rehearsal_ledger_core_seconds": 2849900,
+  "accounting_margin_exceptions": {
+    "883275": {
+      "seconds": 172930,
+      "reserved": 172920,
+      "debited": 172931
+    },
+    "883277": {
+      "seconds": 172930,
+      "reserved": 172920,
+      "debited": 172931
+    }
+  },
+  "native_accounting_hold": true,
+  "provisional_cost_evidence": {
+    "registered_fresh_projection_floor_hours": 23183.42582780149,
+    "at_1_25_floor_hours": 28979.282284751862,
+    "missing_call_durations_assumed_seconds": 0,
+    "illustrative_tail_probe_hours": [
+      48.14552953897895,
+      51.13314042851212
+    ],
+    "approved_maximum_hours": 17000,
+    "activated_fresh_ceiling": null
+  }
+}

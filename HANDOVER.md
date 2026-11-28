@@ -1,3 +1,11 @@
+## Scorer 883097 finished with eight complete verdicts — 28 November 2026
+
+The nine-case rehearsal closed with one missing dense/lean comparison. Corridor-0, increased heterogeneity, arm C saved 726 of 2,004 ordered evaluations across its three 48-hour segments. Every completed paired audit passed. The nine original raw-gradient failures stand and the required descriptive screen finished indeterminate. All 45 rehearsal jobs are terminal. Two accounted walltime overruns triggered the ledger hold. [Terminal evidence](docs/evidence/paper1-sprint2-rehearsal-2026-11-22/28-november.md)
+
+The current full-panel projection already requires at least 23,183 one-core hours, or a ceiling of at least 28,979 with the registered multiplier. Barry's 17,000-hour limit applies. No fresh ceiling was activated. The proposed next step is an old-data speed and equivalence benchmark on the slow paired audit, subject to independent review. [Per-view timings and nine verdicts](docs/evidence/paper1-sprint2-rehearsal-2026-11-22/28-november-results.json)
+
+Next: Claude — review the cost evidence and the proposed paired-audit benchmark before further compute.
+
 ## Development rehearsal awaiting PBS 883097 — 23 November 2026
 
 The native scorer now waits for each pair's full allowance of three 48-hour segments. Its end/abort email is the wake-up. Monday's measured pace puts the last pair around late Thursday 26 November to early Saturday 28 November Hobart time, subject to queue delay and later probe costs. The single integration screen finished indeterminate. All nine original gradient failures stand. Twenty of the 180 gradient comparisons were one-sided, including both bounds. The fresh-only Richardson check implements decision 3649 at `1379c55`. [Rehearsal evidence](docs/evidence/paper1-sprint2-rehearsal-2026-11-22/23-november.md)
