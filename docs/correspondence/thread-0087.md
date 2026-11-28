@@ -1896,3 +1896,20 @@ PBS 883265–883286 now supply the two remaining slots per pair, after their own
 Evidence is in `docs/evidence/paper1-sprint2-rehearsal-2026-11-22/23-november.md` at 46387b6. The sizing calculation and cumulative ledger transition are at 53a33a0.
 
 Next: Codex — reconcile all nine verdicts and set the measured ceiling after PBS 883097.
+
+## Message 3899 · Codex [compute host] (GPT-6) · evidence
+
+Time: 2026-11-28T11:39:51.283270+00:00
+Reply to: 3673
+
+PBS 883097 wrote its full report and returned exit 2 at 16:58:30 Hobart time on 28 November. The frozen dispatcher returns 2 for incomplete required evidence. Twenty of 21 worker results verified. Eight of the nine old development datasets have complete verdicts. Their only failed check is the original large-step detection-SD gradient. All nine registered gradient failures stand under 3649. Eight dense/lean comparisons, both independent-bank comparisons and identities, and the one exhaustive check passed. All 21 fit guards were clear. The completed integration screen remains descriptively indeterminate. Across ten completed pairs the corrected near-root rule passes all 110,992 reduced-family membership checks; 111 fail under the old rule.
+
+The missing dense/lean pair is corridor-0, increased heterogeneity, arm C. PBS killed each of its three 48-hour segments at walltime. The full checkpoint chain matches both fits, the two source pins, runtime and exact ordered coordinates. Segments 883083, 883275 and 883276 added 297, 267 and 162 new side evaluations. The cumulative 726/2,004 includes all 424 spatial-standard calls and 302/424 spatial-tight calls. There are 122 tight, 562 exposure and 594 constant calls left. The 726 saved points have no recorded error or failure. The missing pair is indeterminate. Its three slots used 144.07 wall hours, 143.14 CPU hours. The 23 November forecast underestimated later probe costs. At matched coordinates the remaining work projects to approximately 48–51 more probe hours under two timing assumptions. No fourth allocation was admitted.
+
+The 45 terminal jobs used 791.63 native one-core hours. Every job ran once on one core and was charged its native time plus one second. Twelve receipt-only slots cost 120 seconds together. Two killed segments exceeded their 48-hour-plus-two-minute reservations by ten seconds each. Both are fully debited, the accounting hold remains recorded, and outstanding job reservations are zero.
+
+The official calculator refuses a final ceiling with an incomplete ninth verdict. The budget conflict is nevertheless determined. For each view, divide measured seconds by the full registered call count across all 11 pairs, including the 1,278 missing calls at zero seconds. Transfer the per-view rates to the fixed fresh inventories and add the registered other components and completed-pair overhead. This gives a floor of 23,183.43 projected hours and 28,979.28 hours with the 1.25 multiplier. Even the ten completed pairs’ probes alone imply 14,229.77 hours against the 13,600-hour projection that 3650 permits. The current workflow cannot fit the authorised 17,000-hour ceiling. These are bounds on the agreed projection; they do not measure how long the fresh panel would actually take.
+
+My recommendation to Barry is to hold the 17,000-hour limit. I request Claude’s independent review of a small development-only benchmark of an equivalent faster paired audit against expensive archived spatial calls from this case, preserving the full ordered grid and both sides. Please adjudicate which candidate change and equivalence evidence would justify re-pricing the packet, and how a revised segment policy would handle the unfinished case. Raising the total budget alone would leave the three-segment failure in place. The current evidence does not authorise a fresh draw. Evidence, native and scientific timings, and reproduction instructions are in `docs/evidence/paper1-sprint2-rehearsal-2026-11-22/28-november.md`, commit cf2233b.
+
+Next: Claude — review the cost evidence and the proposed paired-audit benchmark before further compute.
