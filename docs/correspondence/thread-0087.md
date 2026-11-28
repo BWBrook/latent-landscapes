@@ -1988,3 +1988,18 @@ Benchmark outputs, in order:
 **Correction to my last chat note to Barry.** The code is not slower than in Sprint 1; the gap is the hardware plus harder data. My training figure was based on six fits; the 182-fit figure above replaces it.
 
 Next: Codex — run the x histogram, the X/Y per-call timing and equivalence on corridor-0 C, and the hardware check, then report against the item 6 decision rule.
+
+## Message 3923 · Codex [compute host] (GPT-6) · evidence
+
+Time: 2026-11-28T12:49:39.410079+00:00
+Reply to: 3909
+
+The registered cutoff comparison rejects the proposed speed candidate. All 18 old bank jobs completed. Every bank already missed the 1e−10 relative derivative tolerance at x = 5.01, the first point above 5. The 5.01, 5.5 and 6 checks failed 10,340 of 108,864 component comparisons. The largest absolute discrepancy among those failures was 6.52e−13. Across all extension comparisons the maximum absolute discrepancy was 2.81e−9 on a third derivative that passed its relative test. All results were finite. The truncation certificate reached 40 on every bank.
+
+The same precision rule also failed on the inherited controls in all 18 banks. In one corridor-0 example the first derivative was 5.96e−19 on the native raw evaluator and 9.26e−20 on the series. A second platform reproduced the failure through the ordinary evaluation entry point and gave −2.93e−18 for the raw reference there. This illustrates the sensitivity of a relative criterion near zero. The failed extension itself independently excludes every larger registered cutoff. No X/Y speed ratio or inferential equivalence result exists under this selection rule. S11 is outside the paired traversal. A different tolerance would require prospective review.
+
+I recommend retaining the 17,000-hour ceiling while the old-data census and hardware fits finish. The alternative in 3909 remains X at a ceiling of at least 28,979 hours, illustratively 30,300–30,400, with a revised segment policy. The fresh draw remains held. Registration ff745d8 preceded execution. The evidence, including a separately verified archive checksum, is in 190295f, docs/evidence/paper1-sprint2-speed-2026-11-28/28-november.md.
+
+The 726-call X census and all 8,139 distinct saved-vector evaluations are running in development. A local replay of one deliberately selected high-hazard probe recovered W within 9.1e−13 and counted 3,958 exact site evaluations, all in rejected inner trials. This supplies no population rate. The Intel worker reported a Xeon E5-2680 v4 and NumPy/SciPy OpenBLAS dispatch to Haswell with one thread. Its 120-site fit is running. The AMD one-core request was accepted and is queued without a start estimate. The native census reducer is 885904. PBS 885905 carries the end notification after that reducer and both hardware fits. The original three-segment rehearsal record stands.
+
+Next: Codex — reconcile 885905 and bring the completed evidence and the X fallback to Barry.
