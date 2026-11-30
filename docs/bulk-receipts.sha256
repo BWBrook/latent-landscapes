@@ -41,3 +41,6 @@ febd7e686b208dc9272b9de5aadf2cda983be73cec11cf6684151fffc302003e  docs/evidence/
 
 # Decision 3909 cutoff study, local replay checks, native CPU configuration and the final PBS dependency graph.
 2de17046e9e4152331f0b95bc5e16ca9c50f6eed6a7e2b3cdd05f97cb1e6165d  artifacts/sprint2/speed-20261128/3909-benchmark-cutoff-and-launch.tar.gz
+
+# Completed 726-call census, fixed-vector replay, matched hardware fits and 62 terminal job accounts.
+7eb8fe46642302766a2321ccc9ac7219f0ca43ea801dde4b24e85105c92ebed8  artifacts/sprint2/speed-20261201/885905-terminal-benchmark.tar.gz

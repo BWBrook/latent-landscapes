@@ -1,0 +1,283 @@
+{
+  "registration": "ff745d8",
+  "threshold_decision": "no qualified wider cutoff",
+  "completion_job": 885905,
+  "pbs_exit_status": 0,
+  "finished_hobart": {
+    "census-close": "2026-11-29T05:01:59+11:00",
+    "benchmark-close": "2026-11-30T04:37:19+11:00"
+  },
+  "verified": {
+    "accepted_h_gt7_x_gt5_le30": 296,
+    "exact_attempts_by_bin": {
+      "1": 570712,
+      "2": 423988,
+      "3": 182344,
+      "4": 125407,
+      "5": 322888,
+      "6": 645078,
+      "7": 1037021,
+      "8": 1233783
+    },
+    "exact_attempts_by_phase": {
+      "accepted_inner": 296,
+      "rejected_inner": 4540925
+    },
+    "fixed_max_abs_difference": 0.0,
+    "native_census_sha256": "120bd87b9ee397b766cb38e68b17d073f27c3789add1fb73e4d97d93fd6b17e4",
+    "native_completion_sha256": "d7c34183363243a178d101bd21e4edff4053c92ff6b5da9d5d61da2b2e04f879",
+    "native_shards": 40,
+    "old_call_chain_sha256": "d93069c54fb5e955793bd30ec14cc45116c90748a2437b10afb35b0bb65ec5b5",
+    "same_fields_after_offline_reduction": true,
+    "verified_counts": {
+      "calls": 726,
+      "calls_with_accepted_raw": 82,
+      "calls_with_raw": 722,
+      "candidate_rows": 8872,
+      "fixed_vectors": 8139
+    },
+    "verified_terminal_jobs": 62
+  },
+  "replay_differences": {
+    "contact_disagreements": 0,
+    "eligibility_disagreements": 0,
+    "failure_list_disagreements": 0,
+    "max_abs_delta_criterion": 0.0,
+    "max_abs_delta_w": 0.0,
+    "membership_disagreements": 0,
+    "n": 726,
+    "w_disagreements": 0,
+    "w_worst_index": 0
+  },
+  "calls_by_view_and_side": [
+    {
+      "n": 212,
+      "side": "left",
+      "view": "spatial.standard"
+    },
+    {
+      "n": 212,
+      "side": "right",
+      "view": "spatial.standard"
+    },
+    {
+      "n": 151,
+      "side": "left",
+      "view": "spatial.tight"
+    },
+    {
+      "n": 151,
+      "side": "right",
+      "view": "spatial.tight"
+    }
+  ],
+  "exact_site_attempts": 4541221,
+  "completed_vector_exact_site_count": 4324348,
+  "all_finite_x": true,
+  "max_finite_x": 1.7101576633790648e+304,
+  "by_x": [
+    {
+      "lower_exclusive": null,
+      "upper_inclusive": 5,
+      "accepted_inner": 0,
+      "rejected_inner": 0
+    },
+    {
+      "lower_exclusive": 5,
+      "upper_inclusive": 10,
+      "accepted_inner": 296,
+      "rejected_inner": 570416
+    },
+    {
+      "lower_exclusive": 10,
+      "upper_inclusive": 20,
+      "accepted_inner": 0,
+      "rejected_inner": 423988
+    },
+    {
+      "lower_exclusive": 20,
+      "upper_inclusive": 30,
+      "accepted_inner": 0,
+      "rejected_inner": 182344
+    },
+    {
+      "lower_exclusive": 30,
+      "upper_inclusive": 40,
+      "accepted_inner": 0,
+      "rejected_inner": 125407
+    },
+    {
+      "lower_exclusive": 40,
+      "upper_inclusive": 100,
+      "accepted_inner": 0,
+      "rejected_inner": 322888
+    },
+    {
+      "lower_exclusive": 100,
+      "upper_inclusive": 1000,
+      "accepted_inner": 0,
+      "rejected_inner": 645078
+    },
+    {
+      "lower_exclusive": 1000,
+      "upper_inclusive": 1000000,
+      "accepted_inner": 0,
+      "rejected_inner": 1037021
+    },
+    {
+      "lower_exclusive": 1000000,
+      "upper_inclusive": null,
+      "accepted_inner": 0,
+      "rejected_inner": 1233783
+    }
+  ],
+  "hardware": {
+    "m4": {
+      "cpu": "Apple M4",
+      "library": "Accelerate",
+      "wall_s": 1196.532556916005,
+      "cpu_s": 1191.806122,
+      "fit_events": 145,
+      "queue_s": null,
+      "fit_receipt_sha256": "e998bc390f1348657f94ef1937dafcc1661f2cecfde44193e2dce98e943cb6d2"
+    },
+    "intel": {
+      "cpu": "Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz",
+      "library": "OpenBLAS",
+      "dispatch": [
+        "Haswell"
+      ],
+      "wall_s": 6609.204464703798,
+      "cpu_s": 6556.469374223,
+      "fit_events": 145,
+      "queue_s": 7.0,
+      "fit_receipt_sha256": "bd273b04b527c576478ccbb2407b1263252ed81ede9786ca4da728c96fc9c91e"
+    },
+    "amd": {
+      "cpu": "AMD EPYC 7742 64-Core Processor",
+      "library": "OpenBLAS",
+      "dispatch": [
+        "Haswell"
+      ],
+      "wall_s": 4458.917321262881,
+      "cpu_s": 4452.85619495,
+      "fit_events": 145,
+      "queue_s": 100279.0,
+      "fit_receipt_sha256": "436783efed07706eeef95aef4d0dd26f4aa0abce8de568d7abd37035a10968e3"
+    }
+  },
+  "hardware_ratios": {
+    "intel_to_m4": {
+      "wall_ratio": 5.523631117684461,
+      "cpu_ratio": 5.501288551212023
+    },
+    "amd_to_m4": {
+      "wall_ratio": 3.7265323835027844,
+      "cpu_ratio": 3.7362253077518592
+    },
+    "intel_to_amd": {
+      "wall_ratio": 1.4822442284782935,
+      "cpu_ratio": 1.4724188447088669
+    }
+  },
+  "hardware_inference_agreement": {
+    "intel_amd": {
+      "left_right_shared_profile_locations": [
+        [
+          70,
+          70,
+          70
+        ],
+        [
+          70,
+          70,
+          70
+        ],
+        [
+          103,
+          103,
+          103
+        ],
+        [
+          142,
+          142,
+          142
+        ]
+      ],
+      "max_abs_common_W": 0.0,
+      "matched_interval_upper_roots": 32,
+      "max_abs_root_h": 0.0,
+      "all_estimates_h": 1.0
+    },
+    "intel_m4": {
+      "left_right_shared_profile_locations": [
+        [
+          70,
+          70,
+          19
+        ],
+        [
+          70,
+          70,
+          19
+        ],
+        [
+          103,
+          103,
+          52
+        ],
+        [
+          142,
+          142,
+          52
+        ]
+      ],
+      "max_abs_common_W": 1.3642420526593924e-12,
+      "matched_interval_upper_roots": 32,
+      "max_abs_root_h": 2.9665159217984183e-12,
+      "all_estimates_h": 1.0
+    },
+    "amd_m4": {
+      "left_right_shared_profile_locations": [
+        [
+          70,
+          70,
+          19
+        ],
+        [
+          70,
+          70,
+          19
+        ],
+        [
+          103,
+          103,
+          52
+        ],
+        [
+          142,
+          142,
+          52
+        ]
+      ],
+      "max_abs_common_W": 1.3642420526593924e-12,
+      "matched_interval_upper_roots": 32,
+      "max_abs_root_h": 2.9665159217984183e-12,
+      "all_estimates_h": 1.0
+    }
+  },
+  "registered_criterion_tolerance": 1e-08,
+  "registered_probe_W_tolerance": 1e-06,
+  "native_reconciliation": {
+    "jobs": 62,
+    "all_single_run_one_core_exit_zero": true,
+    "pbs_wall_seconds": 534000,
+    "pbs_cpu_seconds": 526504,
+    "debited_seconds": 534062,
+    "campaign_committed_seconds": 3517030,
+    "development_cap_seconds": 32400000,
+    "accounting_fault": false,
+    "outstanding_campaign_jobs": 0,
+    "fresh_qualification_bound": false
+  }
+}

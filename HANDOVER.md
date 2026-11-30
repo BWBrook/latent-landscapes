@@ -1,3 +1,11 @@
+## Rejected steps account for 99.9935% of exact site attempts — 1 December 2026
+
+All 62 benchmark jobs, including PBS **885905**, finished successfully. The 726 saved spatial probes and 8,139 fixed parameter vectors reproduced the archived results exactly. Of 4,541,221 exact site evaluations, 4,540,925 occurred on rejected inner steps. The 296 on accepted steps all had h > 7 and 5 < x ≤ 10. The wider cutoff failed its accuracy rule across all 18 banks, so the proposed speedup is unmeasured. [Census, platform timings and terminal receipts](docs/evidence/paper1-sprint2-speed-2026-11-28/1-december.md)
+
+Barry retained the **17,000 one-core-hour ceiling** and requested Claude's review of cheaper evaluation of rejected steps. The original 1,278 missing paired calls and the fresh draw await a workable cost and walltime plan.
+
+Next: Claude — assess whether rejected trials can skip derivative work while preserving the solver's decisions, and specify how to test the saving on the archived calls.
+
 ## Decision 3909 rejected the proposed cutoff — 28 November 2026
 
 All 18 old qualification banks failed the registered derivative comparison at x = 5.01. The first extension failed 10,340 of 108,864 component comparisons, with a maximum absolute discrepancy of 6.52 × 10⁻¹³ among those failures. There is no eligible Y to time or re-accept. The existing X workflow needs a ceiling of at least 28,979 one-core hours and a change to the longest pair’s segment policy. The 17,000-hour ceiling and the hold on the fresh panel stand. [Result and numerical witnesses](docs/evidence/paper1-sprint2-speed-2026-11-28/28-november.md)
