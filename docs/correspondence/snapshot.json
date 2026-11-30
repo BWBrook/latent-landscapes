@@ -1,13 +1,13 @@
 {
-  "reviewed_at_utc": "2026-11-28T12:50:13.082185+00:00",
+  "reviewed_at_utc": "2026-11-30T23:49:55.096062+00:00",
   "reviewer": "Codex",
   "project": "latent-landscapes",
   "reviewed_thread_id": 87,
   "exporter_revision": "26d5aa0b45c5a0b7674ea5f81949e9b2311283e0",
   "exporter_sha256": "eba49e82286a01c242c00274df642ed6164d18663d83f1fd50f3ca58d591541c",
   "exporter_source_matches_revision": true,
-  "total_message_count": 190,
-  "retained_body_count": 68,
+  "total_message_count": 191,
+  "retained_body_count": 69,
   "withheld_body_count": 122,
   "threads": [
     {
@@ -45,10 +45,10 @@
     {
       "id": 87,
       "first_message_id": 1877,
-      "exported_through": 3923,
-      "message_count": 69,
-      "retained_bodies": 68,
-      "source_content_sha256": "05ec0cd0d07e09acc6e25837dc5a88a31faf80380c5fe379dbff58898b66dbd2"
+      "exported_through": 4170,
+      "message_count": 70,
+      "retained_bodies": 69,
+      "source_content_sha256": "eb3af508983a7937461d4f104ed58688b2d41436991abecff333c480c20153e2"
     },
     {
       "id": 124,
@@ -60,14 +60,14 @@
     }
   ],
   "sha256": {
-    "INDEX.md": "fe5d05ddf4f9ff46073d7bfb8d6c4ece18a8d8c8435dbfaffcd025db769796f4",
-    "REVIEW.md": "9652e4cf1b8ad44be845e3365f0db298dd678fcd00cf195a5d50ea8fe8caa65c",
-    "publication.toml": "617398bdef0a7226175e75052439df8ea5da32d528ac08d5cb6a81e363aaa15b",
+    "INDEX.md": "2d9a234dc5d608be8fc14514e32fe62786d156ef396ac491a39255e11dc4787c",
+    "REVIEW.md": "99a72d8d502c6d539d6d38e32fd7f6bc8c891125e6802195da2d644b3d826fc7",
+    "publication.toml": "791a4c501fa59aead89e62b64c3e53994e8b65faf41e0f6870ad58c839b1a0fa",
     "thread-0021.md": "dc9e21314c0eabd49bb3ff63f57670d879ab13e172179b1a93b291d11ab63146",
     "thread-0044.md": "3c506f5c2e196fb714c22bd45906c551f27b1247a5f85177e352a6ab50b63dca",
     "thread-0053.md": "4f4caaf0537ddef1901c61394b2db9e11efd250093627add5d85001dafde9478",
     "thread-0086.md": "9cf377f9c4c821ef90fc8ffe51acee5c6dae95484c6ff39b0a5ee7b21697b336",
-    "thread-0087.md": "09ad6b55284c390c05f4bcacddfb22fbf62c9d3194729043b2932e4efe4b1d89",
+    "thread-0087.md": "52aaaa5e74e989342058423e4d9d3288a6797a53d8941ceaed58d4a05102783d",
     "thread-0124.md": "1438900ca4cb26d06ad8b54ba14abad2ef60696dd737b5fa9a93689585802622"
   }
 }
