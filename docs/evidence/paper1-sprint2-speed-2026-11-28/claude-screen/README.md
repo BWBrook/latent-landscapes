@@ -48,6 +48,8 @@ The per-trial outputs (23 MB) are under `artifacts/sprint2/speed-20261128/claude
 | `run_z.py`, `compare_z.py` | Replay under X or Z and compare exactly |
 | `check_logprob.py` | Checks the log-probability premise of the margin |
 | `z-reference.diff` | Reference implementation and tests against `4537394` |
+| `allowance.md` | Review of 4269, after Z failed the site-bound check: the rounding budget behind the 2⁻³⁶(1 + \|U\|) upward allowance and the subnormal guard |
+| `allowance_flips.py` | Replays Z's exact screen rule on the recorded trials, with and without the allowance |
 
 ## Reproduce
 
