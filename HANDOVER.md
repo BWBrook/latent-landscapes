@@ -1,3 +1,9 @@
+## Native rejected-trial comparison in progress — 1 December 2026
+
+The category-mass screen is frozen on `codex/spatial-screen-z` at `7a152d4`. PBS **887409** reports the 18-bank, 8,139-vector and 32-probe decision. A pass releases the full corridor audit and pricing measurements. **887434 is the final completion email**. On return, read the initial and final receipts, reconcile native charges, and price the panel if all conditions passed. Barry retains the 17,000-hour ceiling. The 51-fit acceptance rule applies before a fresh draw. [Registration](docs/evidence/paper1-sprint2-speed-2026-11-28/screen-registration.md) · [Native launch and receipts](docs/evidence/paper1-sprint2-speed-2026-11-28/screen-launch.md)
+
+Next: Codex — reconcile the comparison after PBS 887434.
+
 ## Rejected steps account for 99.9935% of exact site attempts — 1 December 2026
 
 All 62 benchmark jobs, including PBS **885905**, finished successfully. The 726 saved spatial probes and 8,139 fixed parameter vectors reproduced the archived results exactly. Of 4,541,221 exact site evaluations, 4,540,925 occurred on rejected inner steps. The 296 on accepted steps all had h > 7 and 5 < x ≤ 10. The wider cutoff failed its accuracy rule across all 18 banks, so the proposed speedup is unmeasured. [Census, platform timings and terminal receipts](docs/evidence/paper1-sprint2-speed-2026-11-28/1-december.md)
