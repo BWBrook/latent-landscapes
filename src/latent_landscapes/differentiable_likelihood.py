@@ -295,6 +295,9 @@ class DifferentiableSiteLikelihood:
         }
         self._last_eta: FloatArray | None = None
         self._last_result: tuple[FloatArray, FloatArray, FloatArray, FloatArray] | None = None
+        self._bound_terms: (
+            tuple[FloatArray, FloatArray, FloatArray, FloatArray, FloatArray] | None
+        ) = None
 
     def _evaluate_series_site(
         self,
@@ -670,6 +673,61 @@ class DifferentiableSiteLikelihood:
             int(self.stats.get("batch_exact_site_evaluations", 0)) + raw_count
         )
         self.stats["max_observed_x"] = max(float(self.stats["max_observed_x"]), maximum_x)
+        return result
+
+    def _upper_bound_terms(
+        self,
+    ) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray, FloatArray]:
+        if self._bound_terms is None:
+            observations = self._observations
+            knots = np.asarray(
+                (observations.cohort_start, *observations.prey_times), dtype=np.float64
+            )
+            edges = np.asarray((*likelihood.DEFAULT_PREDATOR_TIMES, math.inf), dtype=np.float64)
+            later = np.zeros((len(knots), len(edges)), dtype=np.float64)
+            finite = np.isfinite(edges)
+            later[:, finite] = np.maximum(knots[:, None] - edges[None, finite], 0.0)
+            exposure = knots[:, None] - observations.cohort_start + (self.effect - 1.0) * later
+            widths = np.diff(knots)
+            with np.errstate(divide="ignore"):
+                base = np.log(np.asarray(self._bank.category_mass, dtype=np.float64))
+            base = base + self._log_predator
+            events = np.where(widths[None, :] > 0.0, self._log_events, -math.inf)
+            alive = np.asarray(self._log_alive, dtype=np.float64)
+            self._bound_terms = (base, events, alive, exposure, np.maximum(widths, 0.0))
+        return self._bound_terms
+
+    def log_upper_bound(self, eta: NDArray[Any]) -> FloatArray:
+        """Return an upper bound on every site log likelihood at ``eta``.
+
+        Draws in arrival category c arrive no later than its upper survey edge,
+        so every exposure is at least its value at that edge and each loss
+        interval's exposure increment is at most ``effect`` times its width.
+        The predator term is constant within a category. The bound uses the
+        category masses only and is valid for both evaluation paths.
+        """
+        point = np.asarray(eta, dtype=np.float64)
+        if point.shape != (len(self.site_ids),) or not np.isfinite(point).all():
+            raise ValueError("eta must be finite with one value per site")
+        with np.errstate(over="ignore"):
+            hazards = np.exp(point)
+        if not np.isfinite(hazards).all() or not np.all(hazards > 0.0):
+            raise LikelihoodDomainError("eta implies a nonfinite or zero site hazard")
+        base, events, alive, exposure, widths = self._upper_bound_terms()
+        occasions = len(widths)
+        with np.errstate(divide="ignore", over="ignore"):
+            loss = np.log(-np.expm1(-(hazards[:, None] * (self.effect * widths)[None, :])))
+            lost = (
+                base[:, :, None]
+                + events[:, None, :]
+                - hazards[:, None, None] * exposure[:occasions, :].T[None, :, :]
+                + loss[:, None, :]
+            )
+            alive_terms = base + alive[:, None] - hazards[:, None] * exposure[occasions, :][None, :]
+            terms = np.concatenate((lost.reshape(len(point), -1), alive_terms), axis=1)
+            result = np.asarray(logsumexp(terms, axis=1), dtype=np.float64)
+        if np.isnan(result).any() or np.isposinf(result).any():
+            raise FloatingPointError("site likelihood upper bound is undefined")
         return result
 
     def evaluate(

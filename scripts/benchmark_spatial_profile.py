@@ -506,6 +506,9 @@ class _CountingDirectEvaluator:
         )
         return cast(tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray], result)
 
+    def log_upper_bound(self, eta: np.ndarray) -> np.ndarray:
+        return cast(np.ndarray, self._evaluator.log_upper_bound(eta))
+
 
 def _direct_diagnostics() -> dict[str, Any]:
     return {

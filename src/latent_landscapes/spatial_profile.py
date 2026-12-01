@@ -224,6 +224,7 @@ class ModeBranchResult:
     terminal_reason: str
     invalid_trial_rejections: int
     detail: str = ""
+    screened_trial_rejections: int = 0
 
     @property
     def success(self) -> bool:
@@ -274,6 +275,45 @@ class ProfileFit:
     candidates: tuple[FitCandidate, ...]
     resolved: bool
     elapsed_seconds: float
+
+
+def _certainly_rejected(
+    curves: Any,
+    eta: FloatArray,
+    candidate: FloatArray,
+    precision: FloatArray,
+    value: float,
+    predicted: float,
+    near_roundoff: bool,
+    resolution: float,
+) -> bool:
+    """Return True only when the inner trial test must reject ``candidate``.
+
+    Without a positive prediction or the near-roundoff rule the trial is
+    rejected whatever its value. Otherwise the evaluator's site upper bounds
+    bound the trial objective, and a relative margin far above rounding error
+    must separate that bound from every acceptance threshold. Any failure to
+    form the bound defers to the ordinary evaluation.
+    """
+    if predicted <= 0.0 and not near_roundoff:
+        return True
+    bound = getattr(curves, "log_upper_bound", None)
+    if bound is None:
+        return False
+    try:
+        with np.errstate(over="ignore", invalid="ignore"):
+            upper = np.asarray(bound(eta), dtype=np.float64)
+            quadratic = float(candidate @ precision @ candidate)
+            objective = float(np.sum(upper) - 0.5 * quadratic)
+            margin = 1e-6 * (1.0 + abs(value) + float(np.sum(np.abs(upper))) + abs(quadratic))
+    except (CurveDomainError, FloatingPointError, ValueError):
+        return False
+    if not (math.isfinite(objective) and math.isfinite(margin)):
+        return False
+    ceiling = objective + margin
+    if predicted > 0.0 and not ceiling < value + 1e-4 * predicted:
+        return False
+    return not near_roundoff or ceiling < value - resolution
 
 
 def _floored_eigenvalues(eigenvalues: FloatArray) -> tuple[FloatArray, FloatArray]:
@@ -575,13 +615,16 @@ class SpatialProfileCriterion:
         upper = curves.numerical_domain[1] - eta0 - 1e-10
         u = np.clip(np.asarray(start, dtype=np.float64), lower, upper)
         identity = self._identity
-        evaluations, invalid_trials, iterations = 0, 0, 0
+        evaluations, invalid_trials, iterations, screened_trials = 0, 0, 0, 0
         value, score_inf, step_inf, decrement = -math.inf, math.inf, math.inf, math.inf
 
         def finish(reason: str, detail: str = "") -> ModeBranchResult:
             self.stats["mode_branch_calls"] = int(self.stats["mode_branch_calls"]) + 1
             self.stats["mode_branch_invalid_trial_rejections"] = (
                 int(self.stats["mode_branch_invalid_trial_rejections"]) + invalid_trials
+            )
+            self.stats["mode_branch_screened_trial_rejections"] = (
+                int(self.stats.get("mode_branch_screened_trial_rejections", 0)) + screened_trials
             )
             reason_key = f"mode_branch_termination_{reason.replace('-', '_')}"
             self.stats[reason_key] = int(self.stats.get(reason_key, 0)) + 1
@@ -610,6 +653,7 @@ class SpatialProfileCriterion:
                 reason,
                 invalid_trials,
                 detail,
+                screened_trials,
             )
 
         try:
@@ -653,25 +697,35 @@ class SpatialProfileCriterion:
             candidate = u + step
             ratio = -1.0
             if np.all(candidate > lower) and np.all(candidate < upper):
-                try:
-                    evaluations += 1
-                    c_ell, c_score, c_curvature, _ = curves.evaluate(eta0 + candidate)
-                except (CurveDomainError, FloatingPointError, ValueError):
-                    invalid_trials += 1
+                resolution = 64.0 * np.finfo(np.float64).eps * max(1.0, abs(value))
+                near_roundoff = bool(
+                    damping == 0.0 and positive_definite and predicted <= resolution
+                )
+                if _certainly_rejected(
+                    curves,
+                    eta0 + candidate,
+                    candidate,
+                    precision,
+                    value,
+                    predicted,
+                    near_roundoff,
+                    resolution,
+                ):
+                    screened_trials += 1
                 else:
-                    c_value = float(np.sum(c_ell) - 0.5 * candidate @ precision @ candidate)
-                    if predicted > 0.0:
-                        ratio = (c_value - value) / predicted
-                    resolution = 64.0 * np.finfo(np.float64).eps * max(1.0, abs(value))
-                    if (
-                        damping == 0.0
-                        and positive_definite
-                        and predicted <= resolution
-                        and c_value >= value - resolution
-                    ):
-                        # Below resolution, take the full Newton step and let
-                        # the unchanged strict test decide at the next iterate.
-                        ratio = 1.0
+                    try:
+                        evaluations += 1
+                        c_ell, c_score, c_curvature, _ = curves.evaluate(eta0 + candidate)
+                    except (CurveDomainError, FloatingPointError, ValueError):
+                        invalid_trials += 1
+                    else:
+                        c_value = float(np.sum(c_ell) - 0.5 * candidate @ precision @ candidate)
+                        if predicted > 0.0:
+                            ratio = (c_value - value) / predicted
+                        if near_roundoff and c_value >= value - resolution:
+                            # Below resolution, take the full Newton step and let
+                            # the unchanged strict test decide at the next iterate.
+                            ratio = 1.0
             else:
                 invalid_trials += 1
             iterations = iteration + 1

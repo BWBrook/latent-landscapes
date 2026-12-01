@@ -329,3 +329,31 @@ def test_factory_rejects_mismatched_sites_multiple_histories_and_invalid_effect(
         prepare_site_likelihood(multiple, bank, 3.0)
     with pytest.raises(ValueError, match="at least one"):
         prepare_site_likelihood(observations, bank, 0.99)
+
+
+@pytest.mark.parametrize("effect", [1.0, 3.0, 30.0])
+@pytest.mark.parametrize("force_exact", [False, True])
+def test_log_upper_bound_dominates_both_evaluation_paths(effect: float, force_exact: bool) -> None:
+    bank, observations = _fixture()
+    if force_exact:
+        bank = replace(bank, max_x=0.0)
+    evaluator = prepare_site_likelihood(observations, bank, effect, detection_sd=0.11)
+    rng = np.random.default_rng(20261201)
+    points = [np.full(3, value) for value in np.linspace(-12.0, 12.0, 49)]
+    points += [rng.uniform(-12.0, 12.0, size=3) for _ in range(200)]
+    for eta in points:
+        try:
+            value = evaluator.evaluate(eta)[0]
+        except FloatingPointError:
+            continue
+        upper = evaluator.log_upper_bound(eta)
+        assert np.all(upper >= value - 4.0 * np.finfo(float).eps * np.maximum(1.0, np.abs(value)))
+
+
+def test_log_upper_bound_rejects_nonfinite_hazards() -> None:
+    bank, observations = _fixture()
+    evaluator = prepare_site_likelihood(observations, bank, 3.0)
+    with pytest.raises(LikelihoodDomainError):
+        evaluator.log_upper_bound(np.asarray((800.0, -5.0, -5.0)))
+    with pytest.raises(ValueError):
+        evaluator.log_upper_bound(np.asarray((math.nan, -5.0, -5.0)))

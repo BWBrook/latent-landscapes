@@ -831,3 +831,69 @@ def test_direct_evaluator_removes_only_interpolation_domain_constraints() -> Non
     numerical = np.array([_central_difference(value, point, i) for i in range(3)])
     np.testing.assert_allclose(result.criterion_gradient[:3], numerical, atol=1e-7, rtol=1e-6)
     assert criterion.stats["curve_builds"] == 1
+
+
+def test_screened_trials_leave_every_inner_decision_unchanged(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from latent_landscapes.differentiable_likelihood import prepare_site_likelihood
+
+    ids = ("site-a", "site-b", "site-c")
+    arrivals = np.random.default_rng(20261201).uniform(0.0, 85.0, size=(257, 3))
+    prey = np.zeros((1, 3, 13), dtype=np.int64)
+    prey[0, 0, :4] = (2, 1, 2, 1)
+    prey[0, 1, :7] = (1, 0, 2, 0, 1, 1, 0)
+    prey[0, 2, :10] = (2, 2, 1, 2, 1, 0, 2, 1, 1, 0)
+    predator = np.asarray(
+        [[[1, 0, 2, 1, 0, 2], [0, 1, 0, 2, 1, 0], [2, 0, 1, 1, 0, 2]]], dtype=np.int64
+    )
+    observations = likelihood.prepare_observations(prey, predator, ids, [True, True, True])
+    bank = likelihood.compress_bank(arrivals, observations.site_ids, series_order=48)
+    criterion = _criterion(3)
+    covariance = np.exp(-np.abs(np.arange(3)[:, None] - np.arange(3)[None, :]) / 1.7)
+    cases = []
+    for effect in (3.0, 30.0):
+        for detection_sd in (0.0, 0.11):
+            curves = prepare_site_likelihood(observations, bank, effect, detection_sd=detection_sd)
+            for sigma in (0.05, 0.6, 3.0):
+                precision = np.linalg.inv(covariance) / sigma**2
+                for eta0 in (-6.0, -3.0, -1.0):
+                    for start in (np.zeros(3), np.array([4.0, -3.0, 6.0])):
+                        cases.append((np.full(3, eta0), precision, curves, start))
+
+    def run() -> list[Any]:
+        return [criterion._mode_branch(*case) for case in cases]
+
+    screened = run()
+    monkeypatch.setattr(spatial_profile, "_certainly_rejected", lambda *args: False)
+    frozen = run()
+    assert sum(branch.screened_trial_rejections for branch in screened) > 0
+    for new, old in zip(screened, frozen, strict=True):
+        assert np.array_equal(new.u, old.u)
+        assert (new.value, new.score_inf, new.step_inf, new.decrement) == (
+            old.value,
+            old.score_inf,
+            old.step_inf,
+            old.decrement,
+        ) or (math.isnan(new.score_inf) and math.isnan(old.score_inf))
+        assert (new.iterations, new.terminal_reason) == (old.iterations, old.terminal_reason)
+        assert new.evaluations + new.screened_trial_rejections >= old.evaluations
+
+
+def test_rejection_screen_respects_roundoff_escape_and_uncertain_bounds() -> None:
+    point = np.zeros(1)
+    value = -100.0
+    resolution = 64 * np.finfo(float).eps * abs(value)
+
+    def rejects(upper: float, prediction: float, near_roundoff: bool) -> bool:
+        evaluator = SimpleNamespace(log_upper_bound=lambda eta: np.array([upper]))
+        return spatial_profile._certainly_rejected(
+            evaluator, point, point, np.eye(1), value, prediction, near_roundoff, resolution
+        )
+
+    assert rejects(value, 0.0, False)
+    assert not rejects(value, 0.0, True)
+    assert rejects(value - 0.001, 0.0, True)
+    assert not rejects(value, 1.0, False)
+    assert rejects(value - 0.001, 1.0, False)
+    assert not rejects(-math.inf, 1.0, False)
