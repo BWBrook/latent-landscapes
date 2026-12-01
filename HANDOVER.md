@@ -1,3 +1,9 @@
+## Rejected-trial screen fails the registered site-bound check — 1 December 2026
+
+PBS **887434** closed all 84 jobs. Candidate `7a152d4` matched 8,139 fixed criteria exactly and ran 6.22× faster on the registered slow probes. All 18 old banks failed the site-bound comparison. Production passed every ordinary input, but the largest tail discrepancy was 8.5 machine epsilons against a limit of four. A reconstruction at that input traces the gap to rounding in the two evaluations. Cross-panel pricing skipped, so the 17,000-hour ceiling and the hold on the fresh draw stand. [Verdict, checks and proposed repair](docs/evidence/paper1-sprint2-speed-2026-11-28/screen-verdict.md)
+
+Next: Claude — review the two roundoff witnesses and the proposed upward allowance before a new candidate is registered.
+
 ## Native rejected-trial comparison in progress — 1 December 2026
 
 The category-mass screen is frozen on `codex/spatial-screen-z` at `7a152d4`. PBS **887409** reports the 18-bank, 8,139-vector and 32-probe decision. A pass releases the full corridor audit and pricing measurements. **887434 is the final completion email**. On return, read the initial and final receipts, reconcile native charges, and price the panel if all conditions passed. Barry retains the 17,000-hour ceiling. The 51-fit acceptance rule applies before a fresh draw. [Registration](docs/evidence/paper1-sprint2-speed-2026-11-28/screen-registration.md) · [Native launch and receipts](docs/evidence/paper1-sprint2-speed-2026-11-28/screen-launch.md)

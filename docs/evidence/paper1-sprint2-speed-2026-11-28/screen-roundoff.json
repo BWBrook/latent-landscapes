@@ -1,0 +1,142 @@
+{
+  "scope": "two archived development witnesses from 887434",
+  "cutoff_plan": {
+    "path": "docs/evidence/paper1-sprint2-speed-2026-11-28/cutoff-plan.json",
+    "sha256": "39316303d45b2286d08206ce69798699db337345858c3056f5d90f8313b80b90"
+  },
+  "decimal_precision": 100,
+  "ordinary": {
+    "source": {
+      "native_receipt": {
+        "path": "artifacts/sprint2/screen-887434/returned/bound-connected-0-r0.json",
+        "sha256": "b41aa932689941a5602e679b8651b5e1be18779a57966bc81453a6cddd30c1ad"
+      },
+      "x_commit": "453739428d75bf3a456aebf48b282b5ebbd870ee",
+      "z_commit": "7a152d4fa106a523a55995df5d3d59dc6791a7cb",
+      "observations": {
+        "path": "artifacts/sprint2/pilot-20261107/phase-results/qualification-results/history-q-base-connected-0-constant-mu0.001-h1-B/attempt-0001/history/observations.npz",
+        "sha256": "d4fb1273f0d6a0766fc2a82a20215be27a7f3174f98254cb2eca137f8698749d"
+      },
+      "compressed_bank": {
+        "path": "artifacts/sprint2/pilot-20261107/phase-results/qualification-results/bank-connected-0-r0/attempt-0001/bank/compressed.npz",
+        "sha256": "1e385e0637f739f75eed45b9fe0a4340d7a9199b34a15b21e55a389ae68fa856"
+      }
+    },
+    "selector": [
+      "frozen_forced_raw",
+      "ordinary",
+      "first_failed"
+    ],
+    "native_witness": {
+      "arm": "B",
+      "site": "master_042_site_0",
+      "h": 1,
+      "sd": 0.0,
+      "eta": 0.0,
+      "kind": "ordinary",
+      "label": "eta=0",
+      "reference": -1.3401864320770347,
+      "upper": -1.340186432077036
+    },
+    "empirical_category_counts": [
+      0,
+      0,
+      0,
+      378,
+      62401,
+      67769,
+      524
+    ],
+    "minimum_empirical_or_pseudo_arrival": 0.0,
+    "draws_including_pseudo": 131079,
+    "local_default_series": -1.340186432077036,
+    "decimal_log_likelihood_from_observations_and_binary_detection_probability": "-1.340186432077035897632803482289797178336797382986058414133873174135248657698277789948311372384937628",
+    "raw_reference_minus_independent": "1.202634329330928063503333745625173558414133873174135248657698277789948311372384937628E-15",
+    "z_upper_minus_independent": "-1.29633300219259785005024256083810816585866126825864751342301722210051688627615062372E-16",
+    "decimal_log_likelihood_from_frozen_binary_log_emissions": "-1.340186432077035913451092706818527050500185282818764831405742764130564434436672449253643970550609769",
+    "raw_reference_minus_frozen_emissions_target": "1.218452618555456793375497133525006264831405742764130564434436672449253643970550609769E-15",
+    "z_upper_minus_frozen_emissions_target": "-1.13815010994731055132860868183978110168594257235869435565563327550746356029449390231E-16",
+    "rounded_raw_log_numerator_recovered_from_native_reference": "10.443369041777717853847207152284681797027587890625",
+    "raw_log_numerator_minus_decimal_log_NL_with_frozen_emissions": "1.67741928496761016366282036581744454860718018427810454282645287389934916045654798034E-15",
+    "rounded_log_N_minus_decimal_log_N": "4.5896666641215337028732323229243828377577444151397397839201620145009551648599737057E-16"
+  },
+  "tail": {
+    "source": {
+      "native_receipt": {
+        "path": "artifacts/sprint2/screen-887434/returned/bound-corridor-1-r1.json",
+        "sha256": "9c03da2c78cf45cc5d734777e77b2a667e084fffc493e743c98b87dfd4f5d5f3"
+      },
+      "x_commit": "453739428d75bf3a456aebf48b282b5ebbd870ee",
+      "z_commit": "7a152d4fa106a523a55995df5d3d59dc6791a7cb",
+      "observations": {
+        "path": "artifacts/sprint2/pilot-20261107/phase-results/qualification-results/history-q-base-corridor-1-constant-mu0.001-h10-C/attempt-0001/history/observations.npz",
+        "sha256": "1c20eb84d183f9e30057235bf180de913efbd87122734ba07f3fa6504a74f2d4"
+      },
+      "compressed_bank": {
+        "path": "artifacts/sprint2/pilot-20261107/phase-results/qualification-results/bank-corridor-1-r1/attempt-0001/bank/compressed.npz",
+        "sha256": "b4d9b0936aa40fa8b80eff44a041f7cf233170097c845fffe45beac7c467e499"
+      }
+    },
+    "selector": [
+      "frozen_dispatch",
+      "tail",
+      "worst"
+    ],
+    "native_witness": {
+      "arm": "C",
+      "site": "master_003_site_3",
+      "h": 1.5,
+      "sd": 0.0,
+      "eta": 350.0,
+      "kind": "tail",
+      "label": "eta=350",
+      "reference": 1.7763568394002505e-15,
+      "upper": -1.1102230246251565e-16
+    },
+    "empirical_category_counts": [
+      0,
+      0,
+      0,
+      294,
+      42130,
+      84239,
+      4409
+    ],
+    "minimum_empirical_or_pseudo_arrival": 0.0,
+    "draws_including_pseudo": 131079,
+    "frozen_raw_block_sizes": [
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      7
+    ],
+    "hazard_times_first_positive_interval": "1.007090887028079759823375862957008934750807691523463949591733165265104584422741902386611822721170146E+153",
+    "first_positive_interval": [
+      -60.0,
+      -50.0
+    ],
+    "analytic_probability_enclosure": "1 - exp(-q) <= L <= 1; q is hazard_times_first_positive_interval",
+    "reconstructed_float64_log_numerator_hex": "0x1.7912e2edd9dacp+3",
+    "float64_log_N_hex": "0x1.7912e2edd9dabp+3",
+    "reconstructed_raw_log_likelihood": 1.7763568394002505e-15,
+    "float64_ulp_of_log_N": 1.7763568394002505e-15,
+    "raw_log_numerator_minus_decimal_log_N": "2.23532350581240383496513390123775078377577444151397397839201620145009551648599737057E-15",
+    "rounded_log_N_minus_decimal_log_N": "4.5896666641215337028732323229243828377577444151397397839201620145009551648599737057E-16",
+    "stored_mass_sum_minus_one_decimal": "-3.384404844049282434781389383715577423572540283203125E-17",
+    "reconstructed_bound_from_seven_category_masses": -1.1102230246251565e-16,
+    "native_reference_minus_upper_in_machine_eps": 8.5
+  }
+}

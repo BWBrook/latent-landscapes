@@ -47,3 +47,6 @@ febd7e686b208dc9272b9de5aadf2cda983be73cec11cf6684151fffc302003e  docs/evidence/
 
 # Frozen rejected-trial comparison, 19 development review outputs and both native completion-job dependencies.
 c8d1d2493aa99464ec6c32c214d44b5ecc6e36e11686946d63d28138aaa2ed63  artifacts/sprint2/screen-20261201/4193-screen-registration-and-launch.tar.gz
+
+# Terminal rejected-trial benchmark with 63 native outputs, 84 job accounts and two reconstructed roundoff witnesses.
+11beaa9cb0dc141ac38f982419442dfc53ae5470521938accca8fe87d7dc58e5  artifacts/sprint2/screen-887434/887434-terminal-screen.tar.gz
