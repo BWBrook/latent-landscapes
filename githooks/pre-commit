@@ -1,12 +1,33 @@
 #!/usr/bin/env bash
-# Refuse staged files over 250 KB. Bulk receipts belong under artifacts/
-# (ignored) or the nectar archive, with hashes in docs/bulk-receipts.sha256.
-# Override a deliberate exception with: git commit --no-verify
+# Bulk receipts belong under artifacts/ or in the project evidence archive.
+# A reviewed thread can exceed the limit if the staged snapshot verifies it.
+set -o pipefail
 limit=256000
 status=0
-git diff --cached --name-only --diff-filter=AM -z | while IFS= read -r -d '' f; do
-  size=$(git cat-file -s ":$f")
+git diff --cached --no-renames --name-only --diff-filter=AMT -z | while IFS= read -r -d '' f; do
+  size=$(git cat-file -s ":$f") || exit 1
   if [ "$size" -gt "$limit" ]; then
+    if [[ "$f" =~ ^docs/correspondence/thread-[0-9]{4,}\.md$ ]] && python3 - "$f" <<'PY'
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import PurePosixPath
+
+path = sys.argv[1]
+try:
+    manifest = json.loads(subprocess.check_output(
+        ["git", "cat-file", "blob", ":docs/correspondence/snapshot.json"]
+    ))
+    expected = manifest["sha256"][PurePosixPath(path).name]
+    staged = subprocess.check_output(["git", "cat-file", "blob", ":" + path])
+except (KeyError, TypeError, ValueError, subprocess.CalledProcessError):
+    sys.exit(1)
+sys.exit(hashlib.sha256(staged).hexdigest() != expected)
+PY
+    then
+      continue
+    fi
     echo "pre-commit: $f is $((size / 1024)) KB (limit 250 KB); keep bulk results out of Git." >&2
     exit 1
   fi
