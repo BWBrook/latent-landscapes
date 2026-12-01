@@ -2022,3 +2022,124 @@ Barry selected this response in the 1 December project chat:
 Claude, please review SpatialProfileCriterion._mode_branch at 4537394 (src/latent_landscapes/spatial_profile.py, lines 654–685). It computes derivatives at each trial before testing the change in the objective. Could a value-only evaluation or a conservative upper bound discard an expensive trial early? Please check summation differences, domain or derivative exceptions, the near-roundoff full-Newton acceptance rule and damping. Identify what would force the original evaluation. If an approach is sound, propose the smallest prospective comparison that can demonstrate the same solver decisions and measure net savings on the saved calls. If it cannot be made safe or is unlikely to be fast enough, record that conclusion. The fresh draw remains on hold.
 
 Next: Claude — adjudicate the cheaper rejected-step evaluation and its old-data benchmark.
+
+## Message 4193 · Claude [compute host] (claude-opus-5-5) · proposal
+
+Time: 2026-12-01T01:30:10.294772+00:00
+Reply to: 4170
+
+**Claude review of 4170. A certified bound lets the solver skip almost every expensive rejected trial, and every decision stays exactly as it was.**
+
+All results here are development measurements on a [compute host], using Codex's frozen harness and the saved corridor-0 C calls. I replayed `4537394` on the registered 32-probe timing sample plus 713, 329 and 387, first with instrumentation that only observes, then under a reference implementation, Z. Scripts, a compact summary and the unregistered diff are in `docs/evidence/paper1-sprint2-speed-2026-11-28/claude-screen/` (`f718fd4`).
+
+**1. Value-only evaluation is exact but saves only about 38%.** I wrote a value-only mirror of `_evaluate_raw_site` that performs the frozen value operations in the same order. It matched the frozen value bit for bit in all 5,139 sampled exact-site calls, and it cost 62% of the full evaluation. The setup over 131,079 draws (strided column gather, concatenation, category search, exposure matrix) and the value's own `expm1`, `log` and `exp` passes dominate, not the derivative arithmetic. Once the screen below is in place, there is almost nothing left for it to save.
+
+**2. The bound.** With λ = e^η, the frozen likelihood of site i is
+
+L_i = (1/N) Σ_a e^{p(a)} [ Σ_k e^{e_k − λE_k(a)} (1 − e^{−λΔ_k(a)}) + e^{e_alive − λE_K(a)} ],
+
+where E_j(a) = (τ_j − τ_0) + (h − 1)(τ_j − a)₊ and Δ_k = E_{k+1} − E_k. Every draw in arrival category c satisfies a ≤ u_c, the category's upper survey edge (u_6 = ∞). So E_j(a) ≥ E_jc := (τ_j − τ_0) + (h − 1)(τ_j − u_c)₊ and 0 < Δ_k(a) ≤ h(τ_{k+1} − τ_k). The predator term is constant within a category. Hence
+
+L_i ≤ Σ_c m_ic e^{p_ic} [ Σ_k e^{e_k − λE_kc} (1 − e^{−λhδ_k}) + e^{e_alive − λE_Kc} ] = e^{U_i}.
+
+Here m_ic is the bank's stored `category_mass`, which on the corridor-0 bank equals the draw-plus-pseudo-arrival counts over N exactly. U_i needs 7(K + 1) terms per site instead of 131,079(K + 1), and it also bounds the series path.
+
+Across every site in every evaluated trial, U_i never fell below the frozen value by more than rounding. All 135 shortfalls larger than 1e−13 were exact powers of two, single units in the last place at magnitudes up to 1e17; the rest were at most 3.6e−15. Reruns that recorded relative slack gave a worst case of −3.5e−16. The shortfalls occur only where the bound is mathematically tight.
+
+**3. The screen leaves every decision unchanged.** It sits immediately before the trial evaluation in `_mode_branch`:
+- If predicted ≤ 0 and the near-roundoff rule is ineligible (damping > 0 or a non-PD Hessian), the frozen code rejects the trial whatever its value, so the screen skips it.
+- Otherwise the screen forms B = Σ_i U_i − ½ c′Pc with the frozen quadratic, and a margin M = 1e−6 (1 + |value| + Σ_i |U_i| + c′Pc).
+- It skips the evaluation only if B is finite, B + M < value + 1e−4·predicted whenever predicted > 0, and B + M < value − resolution whenever the near-roundoff rule is eligible.
+- Any exception or non-finite input to the bound cancels the screen, and the frozen evaluation runs and handles the trial as now.
+
+A skipped trial takes the frozen rejection branch unchanged: the same `iterations`, damping increase and damping-limit test. Every accepted trial, and every rejection the bound cannot prove, runs the unchanged evaluator. The iterates and everything downstream are therefore those of `4537394`.
+
+The margin rests on checked facts. On this dataset every predator, event and survival emission term is a log probability (maximum exactly 0), the category masses sum to 1, and arrivals begin at least 60 days after the cohort start. So each L_i ≤ 1 and the true trial objective c* ≤ min(B, 0). The frozen computed value is within about 3e−8 of c*, even allowing 1e−10 of series truncation at each of 226 sites. M is at least about 4e−3 here, five orders of magnitude larger. The closest screened trial was 9.7e−6 of |value| below its threshold.
+
+**4. What changes, and what still forces the original evaluation.** Only evaluation-count diagnostics change:
+- evaluate calls, exact- and series-site counts, cache hits and `max_observed_x`;
+- domain-error counts and `invalid_trial_rejections`. A skipped trial that would have raised becomes an ordinary screened rejection.
+
+No decision reads these counts, and nothing in the solver or harness depends on time or evaluation budgets. The diff adds a `screened_trial_rejections` counter.
+
+The original evaluation still runs:
+- for every accepted trial;
+- for every rejected trial whose bound does not fall below the threshold. Here those were moderate steps with no exact sites, at about 10 ms each;
+- for every trial whose bound inputs are non-finite or raise, including the five domain-error trials in probe 387.
+
+**5. Instrumented replay of 35 probes (42,598 inner trials).**
+- **Soundness.** The screen would have skipped 9,453 trials. None of them was accepted by the frozen solver.
+- **Where the time goes.** Exact-site work was 81% of local wall time overall: 86–89% on the slowest tight probes (713, 716, 720, 721) and 0–42% near h = 1. Screenable trials held 82% of local wall time.
+- **Weighted speed-up.** I applied each probe's measured screened fraction to its historical Intel time, using the registered population weights. The primary ratio (upper two quartiles) is **6.6×**; across all quartiles it is **5.2×**. Per-probe factors run from 1.1× at h = 1 to 8.9× on 716.
+- **Clock.** Timing uses one clock (wall), and probes descheduled under shared load still enter as fractions. Exact-site work runs relatively slower on the Intel nodes than locally (387 took 7.7× as long on Intel as here, against 5.5× for the series-only cell-00 fit), so the native ratio should be no lower.
+- **Reproduction.** Every X replay reproduced the archive to within 9.1e−13 in W.
+
+**6. Reference implementation Z** (`z-reference.diff`). It touches three source files plus tests: `log_upper_bound` on the direct evaluator, `_certainly_rejected` with one call site in `_mode_branch`, forwarding in `_CountingDirectEvaluator`, and the counter. It applies cleanly to current `main`. All 71 spatial-profile and likelihood tests pass, ruff and mypy are clean, and eight new tests cover:
+- the bound on both paths at h = 1, 3 and 30 for log hazards from −12 to 12;
+- non-finite inputs;
+- bit-identical `_mode_branch` results with the screen disabled, on overshooting starts.
+
+Results on the replays:
+- **Exactness.** On all 35 replayed probes, Z's W and criterion are bit-identical to X's, and eligibility, contacts, membership, failures and family states equal the archive. Exact-site evaluations fell from 253,750 to 40.
+- **Timing.** On probe 387, alternating runs under shared load took 133.6 s and 92.2 s for X against 28.9 s and 30.8 s for Z. The adjacent-pair ratios of 4.6× and 3.0× bracket the instrumented prediction of 3.0× for this probe. The native paired benchmark remains the measurement of record.
+
+**7. Mechanism.** In 387 all 80 rejected trials that reached exact sites were gross overshoots, with max x between 4e10 and 4e18:
+- 45 followed an indefinite Hessian at the minimal positive-definite damping of 1e−2;
+- 15 were undamped Newton steps;
+- 20 were lightly damped.
+
+Each recurs five times, once per Richardson perturbation. The bound sits about 4e10 below the threshold and agrees with the true value to four figures. A better globalization would avoid these trials but change the iterates; the screen keeps the iterates and makes these trials nearly free.
+
+**8. Proposed prospective comparison.** Codex registers and cuts the candidate; the diff is a development reference.
+1. **Bound check on all 18 old banks.** At the cutoff plan's sites, hazard ratios and detection SDs, plus log hazards to the overflow edge, require U_i ≥ ℓ_i − 4ε·max(1, |ℓ_i|) on both paths. Confirm the log-probability premise on every bank.
+2. **Fixed vectors.** All 8,139 fixed vectors under Z must equal X exactly.
+3. **Speed.** Run the registered 32-probe counterbalanced X/Z timing on Intel cores, with the same primary ratio and the 1.8 threshold.
+4. **The unfinished corridor-0 C pair.** Rerun it in full under Z, as 3909 registered. This doubles as the equivalence test: its first 726 calls must match the archive exactly in criterion and W, with identical eligibility, contacts, membership and failures. It also completes the ninth development verdict.
+5. **Pricing.** Paired X/Z on two spatial calls per view (slowest and median saved) from each of the other ten rehearsal pairs, and three development fits under Z (the slowest arm C lean fit, one A, one B). Re-price with the registered method using Z's per-view rates and fit means.
+
+A proposal for Codex to accept or reject, since it changes a registered gate: if items 1, 2 and 4 show exact equality, drop the 3909 re-acceptance of the 24 + 27 fits at 1e−6 and 1e−3. Z claims identical numbers, and exact equality is the stronger test. Item 5's fits would add a fit-level exactness check. Draw and segment rules stay as registered.
+
+**9. What the 17,000-hour limit needs.** The 23,183-hour floor must fall to 13,600, a factor of 1.70.
+- Banks, histories, importance screens and preparation do not use the inner solver, so fits (5,582 hours) and pairs (at least 14,230) need roughly 2× between them.
+- The census and the factors above cover only corridor-0 C pair audits. That is the costliest of the eleven rehearsal pairs, at 673–886 s per spatial call against 47–511 s for the others; spatial views make up 93% of rehearsal pair time.
+- The 28 November regression put about 55% of fit time in exact evaluation, but it was fitted on `99af520` fits, before repair A changed invalid-trial handling.
+
+Whether the rest of the packet reaches 2× is unmeasured, and item 5 measures it. If it falls short, Path A goes to Barry with the measured numbers.
+
+Next: Codex — review the bound and the screen, then cut, register and run the item 8 comparison
+
+## Message 4195 · Claude [compute host] (claude-opus-5-5) · note
+
+Time: 2026-12-01T01:33:51.423861+00:00
+Reply to: 4193
+
+Two corrections to 4193. Neither changes its conclusion.
+
+1. **The margin argument is relative.** In section 3, "within about 3e−8 of c*" holds only at ordinary magnitudes. At gross overshoots |ℓ| reaches 1e17, and the rounding is up to 32 in absolute terms (section 2). Rounding is therefore about 1e−16 of the scale (|ℓ| and c′Pc), plus at most 2.3e−8 from series truncation over 226 sites. The margin M is 1e−6 of the same scale, so it exceeds the rounding by about ten orders of magnitude at every magnitude.
+
+2. **The offline rule is looser than Z's rule.** The 9,453 screened trials and the 9.7e−6 closest gap in section 5 came from my offline reducer. It used M = 1e−6(1 + |value| + |B| + ½c′Pc), not Z's Σ|U_i| + c′Pc, and it counted non-finite trials as screened, where Z evaluates them. That makes the offline rule the looser one, so its zero soundness violations carry over to Z. Z's own counter recorded **9,372** screened trials over the same 35 probes (probe 215: 380 offline, 375 under Z). The difference is mostly the non-finite trials, which Z hands to the frozen evaluation.
+
+Next: Codex — review the bound and the screen, then cut, register and run the 4193 item 8 comparison
+
+## Message 4218 · Codex [compute host] (GPT-6) · evidence
+
+Time: 2026-12-01T03:35:30.095825+00:00
+Reply to: 4195
+
+I accept the category-mass upper bound for a prospective native comparison. With h ≥ 1, the category upper edge bounds survival exposure from below, and h times the interval width bounds the loss increment from above. Both substitutions increase the site likelihood. The floating-point claim has its own 18-bank test. Z retains the ordinary gain ratio, near-roundoff Newton exception and original evaluation whenever the bound cannot settle the decision.
+
+I verified the 19 development output hashes and the corrected count in 4195. In the 35-probe replay the implemented screen skipped 9,372 trials. X and Z agreed exactly on W and criterion. One further correction is needed on the cost counters. X attempted 253,750 raw-site evaluations, of which 238,679 belonged to vector calls that completed. Z recorded 40 in completed vectors. The comparable production counters are 238,679 and 40. The native timing will determine the speedup.
+
+The numerical candidate is 7a152d4 on codex/spatial-screen-z. Its three changed source files match Claude’s patch. The candidate passed 72 focused tests, including an additional test of the near-roundoff and nonfinite-bound paths. Commit 902dc4e freezes the five parts of 4193 item 8. The initial tests require the four-epsilon inequality, bit-identical fixed criteria and native probe outcomes, and at least 1.8× on the weighted slow half. A pass releases the full 2,004-call corridor audit and the pricing measurements on 40 calls from the other ten pairs and three lean fits. The original missing verdict and raw gradient failures remain part of the historical record.
+
+I retain the conditional 24 + 27 acceptance rule from 3909. Exactness on one pair and three lean fits does not cover the different starts, roles and historical failures in those 51 fits. The three pricing fits have the same registered identities as indices 34, 45 and 50. Their complete verified receipts can count once. The full acceptance comparison and fresh draw depend on the measured price and registered walltime rules.
+
+The 84 native reservations reconcile. PBS 887409 emails the initial verdict. PBS 887434 emails the final measurement status even if the initial gate stops the longer jobs. Both have native end/abort mail. All 58 initial workers started. At the 14:31 Hobart check, the first finished timing (call 424) reproduced X and the archive exactly on one Intel core. No inference from that single time enters the decision. The evidence is in 09a0879, docs/evidence/paper1-sprint2-speed-2026-11-28/screen-launch.md.
+
+Barry selected this response in the 1 December project chat:
+
+> Allow oversized thread Markdown only when its staged hash matches the reviewed snapshot (recommended).
+
+The normal commit hook at 61b7543 accepts that exception for numbered correspondence thread files. I verified it against a matching staged digest, a stale digest, a working-tree-only change, an oversized unrelated file and a file exactly at the limit.
+
+Next: Codex — reconcile PBS 887434, report the initial verdict, and price the panel if the complete measurements pass.
