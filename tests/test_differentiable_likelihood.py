@@ -357,3 +357,50 @@ def test_log_upper_bound_rejects_nonfinite_hazards() -> None:
         evaluator.log_upper_bound(np.asarray((800.0, -5.0, -5.0)))
     with pytest.raises(ValueError):
         evaluator.log_upper_bound(np.asarray((math.nan, -5.0, -5.0)))
+
+
+def test_log_upper_bound_covers_raw_normalisation_at_probability_one() -> None:
+    ids = ("site",)
+    bank = likelihood.compress_bank(np.full((2**17, 1), 45.0), ids, series_order=3)
+    prey = np.zeros((1, 1, 13), dtype=np.int64)
+    predator = np.zeros((1, 1, 6), dtype=np.int64)
+    prey_observed = np.ones_like(prey, dtype=bool)
+    prey_observed[..., 0] = False
+    observations = likelihood.prepare_observations(
+        prey, predator, ids, [True], prey_observed=prey_observed,
+        predator_observed=np.zeros_like(predator, dtype=bool),
+    )
+    curves = prepare_site_likelihood(observations, bank, 1.5)
+    eta = np.array([5.0])
+    full = curves.evaluate(eta)[0][0]
+    value_only = curves.log_values(eta[None, :])[0, 0]
+    upper = curves.log_upper_bound(eta)[0]
+    assert curves.stats["last_exact_site_count"] == 1
+    assert curves.stats["batch_exact_site_evaluations"] == 1
+    assert abs(full) < 1e-14 and abs(value_only) < 1e-14
+    assert upper >= max(full, value_only)
+    assert abs(upper - 2.0**-36) < 4 * np.finfo(float).eps
+
+
+def test_log_upper_bound_pads_finite_entries_and_preserves_negative_infinity() -> None:
+    bank, observations = _fixture()
+    curves = prepare_site_likelihood(observations, bank, 1.0)
+    value = curves.evaluate(np.full(3, -4.0))[0][1]
+    upper = curves.log_upper_bound(np.array([709.0, -4.0, 709.0]))
+    assert np.isneginf(upper[[0, 2]]).all()
+    assert abs(upper[1] - (value + 2.0**-36 * (1.0 + abs(value)))) < 4 * np.spacing(abs(value))
+
+
+def test_small_hazard_defers_the_whole_trial_to_the_frozen_evaluator() -> None:
+    from latent_landscapes.spatial_profile import _certainly_rejected
+
+    bank, observations = _fixture()
+    curves = prepare_site_likelihood(observations, bank, 2.865)
+    threshold = math.log(2.0**-1000)
+    eta = np.array([math.nextafter(threshold, math.inf), -5.0, -5.0])
+    assert np.isfinite(curves.log_upper_bound(eta)).all()
+    eta[0] = math.nextafter(threshold, -math.inf)
+    with pytest.raises(LikelihoodDomainError, match="screening domain"):
+        curves.log_upper_bound(eta)
+    assert not _certainly_rejected(curves, eta, np.zeros(3), np.eye(3), 100.0, 1.0, False, 0.0)
+    assert np.isfinite(curves.evaluate(eta)[0]).all()

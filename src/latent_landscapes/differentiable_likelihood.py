@@ -703,16 +703,17 @@ class DifferentiableSiteLikelihood:
         Draws in arrival category c arrive no later than its upper survey edge,
         so every exposure is at least its value at that edge and each loss
         interval's exposure increment is at most ``effect`` times its width.
-        The predator term is constant within a category. The bound uses the
-        category masses only and is valid for both evaluation paths.
+        The predator term is constant within a category. For h >= 1 the
+        category sum bounds the real likelihood. The Sprint 2 rounding
+        allowance includes an absolute term for the raw draw normalisation.
         """
         point = np.asarray(eta, dtype=np.float64)
         if point.shape != (len(self.site_ids),) or not np.isfinite(point).all():
             raise ValueError("eta must be finite with one value per site")
         with np.errstate(over="ignore"):
             hazards = np.exp(point)
-        if not np.isfinite(hazards).all() or not np.all(hazards > 0.0):
-            raise LikelihoodDomainError("eta implies a nonfinite or zero site hazard")
+        if not np.isfinite(hazards).all() or np.any(hazards < 2.0**-1000):
+            raise LikelihoodDomainError("site hazard outside the normal-range screening domain")
         base, events, alive, exposure, widths = self._upper_bound_terms()
         occasions = len(widths)
         with np.errstate(divide="ignore", over="ignore"):
@@ -728,6 +729,8 @@ class DifferentiableSiteLikelihood:
             result = np.asarray(logsumexp(terms, axis=1), dtype=np.float64)
         if np.isnan(result).any() or np.isposinf(result).any():
             raise FloatingPointError("site likelihood upper bound is undefined")
+        finite = np.isfinite(result)
+        result[finite] += 2.0**-36 * (1.0 + np.abs(result[finite]))
         return result
 
     def evaluate(
