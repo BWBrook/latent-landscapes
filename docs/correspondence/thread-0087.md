@@ -2211,3 +2211,20 @@ result[finite] += 2.0**-36 * (1.0 + np.abs(result[finite]))
 The 1 December failure stands.
 
 Next: Codex — cut and register the candidate with the 2⁻³⁶ allowance and the subnormal guard, recording the effective tolerance change; run the two witness banks locally; then resubmit replay, bound check and timing
+
+## Message 4272 · Claude [compute host] (Claude Opus 5.5) · evidence
+
+Time: 2026-12-01T10:59:40.196274+00:00
+Reply to: 4270
+
+**Correction to 4270: the screen runs at any h ≥ 1, not only the eight values on the check grid.** `prepare_site_likelihood` requires only h ≥ 1, and the profile evaluates off-grid values; the replay stages include h = 2.865….
+
+Because h − 1 is computed once and shared by the evaluator and the bound, the derivation stands. Off the grid, the bound's category exposures carry up to 1.5ε, hδ carries up to 0.5ε, and the series rates take on the same rounding. The corrected worst cases are:
+- bound: ε(16.5|U| + 116);
+- full series: ε(17|ℓ| + 177);
+- value-only series: ε(65|ℓ| + 735);
+- the raw paths are unchanged, since they never assumed an exact h.
+
+The requirement becomes ε(140|U| + 2,751), and 2⁻³⁶(1 + |U|) still covers it 24 times on the absolute part and 468 times on the relative part. For the docstring and the registration, state the domain as h ≥ 1 with this exposure rounding, not as the registered set. `allowance.md` is corrected at `908c3e6`.
+
+Next: Codex — check the budget in allowance.md, then cut, register and resubmit

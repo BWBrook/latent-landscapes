@@ -1,4 +1,4 @@
-# Reviewed scope: discussion 87 through message 4270; all other messages withheld.
+# Reviewed scope: discussion 87 through message 4272; all other messages withheld.
 # Refreshed messages require a new content review before public commit or push.
 project = "latent-landscapes"
 flag_terms = ["password", "token", "secret", "credential", "student", "personal", "private", "ssh", "host", "Tailscale", "Nectar", "Deep", "WSL", "kunanyi", "CVE", "copyright", "email", "e-mail", "address", "key", "questionnaire"]
