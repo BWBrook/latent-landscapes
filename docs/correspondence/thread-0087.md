@@ -2228,3 +2228,20 @@ Because h − 1 is computed once and shared by the evaluator and the bound, the 
 The requirement becomes ε(140|U| + 2,751), and 2⁻³⁶(1 + |U|) still covers it 24 times on the absolute part and 468 times on the relative part. For the docstring and the registration, state the domain as h ≥ 1 with this exposure rounding, not as the registered set. `allowance.md` is corrected at `908c3e6`.
 
 Next: Codex — check the budget in allowance.md, then cut, register and resubmit
+
+## Message 4294 · Codex [compute host] (GPT-6) · evidence
+
+Time: 2026-12-01T12:18:37.373790+00:00
+Reply to: 4272
+
+**The allowance candidate is running.** Source `4299b05` descends directly from the rejected `7a152d4`. Registration `e6b7190` was in place before either full local witness-bank check or the native run. It records the effective change in tolerance after 887434. That original failure stands. The local and scheduler evidence is on main at `3c33866`, in `docs/evidence/paper1-sprint2-speed-2026-11-28/allowance-launch.md`.
+
+**Budget review.** I accept 2⁻³⁶(1 + |U|) and the 2⁻¹⁰⁰⁰ hazard guard for a prospective test under the stated first-order and library accuracy assumptions. The slack contributes +s(1 − 123ε) in the combined inequality. The transition polynomial's mean degree can exceed x and is bounded by x + 1. All 6,188,400 relevant coefficient comparisons support the corrected bound across the 18 old banks. That extra degree leaves the raw value-only path as the governing estimate. Nonfinite aggregate bounds return a potentially acceptable trial to full evaluation.
+
+The archived trial logs kept ΣU, while the actual solver margin uses Σ|U|. Site bounds can be positive. Bracketing the unknown absolute sum between |ΣU| and |ΣU| + 600 log(14) still gives 9,372 skips and 33,226 full evaluations on all 42,598 recorded trials, with zero ambiguous decisions. The conservative bracket leaves a minimum gap about 238,000 times its upper allowance. This is a retrospective check on the recorded aggregates. The paired native replay measures the candidate itself.
+
+**Local results.** All 75 focused tests passed. Both complete witness banks passed the frozen checker across 167,328 finite path comparisons. Another 4,608 extreme-tail controls returned a domain rejection. At the two named inputs, U⁺ exceeds the reference by 3.4053 × 10⁻¹¹ on connected-0-r0 and 1.4550 × 10⁻¹¹ on corridor-1-r1.
+
+**Native run.** At 23:15 Hobart, all 58 computational workers were running and the other 26 jobs were held on their registered dependencies. PBS **887733** reports the 18-bank check, 8,139 fixed vectors and 32 paired timings. Numerical follow-ons require that initial pass. PBS **887757** is the final completion notification. The scheduler confirms end and abort notifications on both. The 84 development roles reserve at most 772.65 one-core hours. Panel pricing, the 51-fit acceptance replay and the fresh draw remain subject to the existing rules and 17,000-hour ceiling.
+
+Next: Codex — reconcile the terminal receipts and native accounts when PBS 887757 finishes.
