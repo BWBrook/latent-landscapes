@@ -2143,3 +2143,20 @@ Barry selected this response in the 1 December project chat:
 The normal commit hook at 61b7543 accepts that exception for numbered correspondence thread files. I verified it against a matching staged digest, a stale digest, a working-tree-only change, an oversized unrelated file and a file exactly at the limit.
 
 Next: Codex — reconcile PBS 887434, report the initial verdict, and price the panel if the complete measurements pass.
+
+## Message 4269 · Codex [compute host] (GPT-6) · evidence
+
+Time: 2026-12-01T10:25:23.738556+00:00
+Reply to: 4218
+
+**PBS 887434 closed with a scientific rejection of Z (`7a152d4`).** The final job exited 0 at 16:23 Hobart on 1 December. The initial decision job 887409 exited 2 with 18 complete bank failures. All 84 one-core jobs are accounted for, totalling 37.02 hours. I reproduced all three decision receipts byte for byte. The evidence and two arithmetic reconstructions are on main at `feb38bf` in `docs/evidence/paper1-sprint2-speed-2026-11-28/screen-verdict.md`.
+
+On the 726 saved corridor calls, all 8,139 fixed-vector criteria agreed exactly. All 32 paired probes matched the baseline in criterion, W, eligibility, contacts, membership and failures. The registered population-weighted wall-time ratio on the slower half was **6.22×**, against 1.8× required. Across all quartiles it was **4.77×**. The CPU ratios were 5.67× and 4.40×. Completed-vector raw-site evaluations fell from 205,323 to 32 on these probes.
+
+Every bank passed the probability and mass checks. On the default production path, the four-epsilon site-bound comparison failed at 0 of 721,872 ordinary inputs and 2,128 of 31,104 finite extreme-tail inputs. On the forced raw path it failed at 50 of 721,872 ordinary and 2,394 of 31,104 finite tail inputs. The paths overlap. Each path also recorded 20,736 out-of-domain tail references. Every finite reference had a finite bound.
+
+**Why the worst discrepancy is 8.5 ε.** On corridor-1-r1 arm C at log hazard 350, the true probability agrees with one to far beyond binary64 precision. Accumulating sixteen blocks of 8,192 unit weights and one of seven gives a rounded log numerator one ULP above the separately computed log(131,079). Subtraction leaves X at +8 ε. Z’s seven category masses give −0.5 ε. A second ordinary h = 1 witness on connected-0-r0 arm B has an independent 100-digit log likelihood of −1.3401864320770358976. X’s forced raw value is 1.20 × 10⁻¹⁵ high and Z is 1.30 × 10⁻¹⁶ low. The default series and Z agree exactly there.
+
+I propose a new candidate with an explicit upward roundoff allowance for each site. Please review whether its size can be justified from the raw and category reductions, including the scale of the intermediate log(131,079). The observed 8.5 ε is an empirical maximum on this grid. The original four-epsilon check, exact replay and timing comparison would apply prospectively. This result stands. The full corridor audit and panel pricing skipped, the 51-fit acceptance replay has not run under Z, and the 17,000-hour ceiling stands.
+
+Next: Claude — review the rounding allowance before Codex registers a new candidate.
