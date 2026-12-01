@@ -1,0 +1,320 @@
+diff --git a/scripts/benchmark_spatial_profile.py b/scripts/benchmark_spatial_profile.py
+index 1e33396..5687c88 100644
+--- a/scripts/benchmark_spatial_profile.py
++++ b/scripts/benchmark_spatial_profile.py
+@@ -506,6 +506,9 @@ class _CountingDirectEvaluator:
+         )
+         return cast(tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray], result)
+ 
++    def log_upper_bound(self, eta: np.ndarray) -> np.ndarray:
++        return cast(np.ndarray, self._evaluator.log_upper_bound(eta))
++
+ 
+ def _direct_diagnostics() -> dict[str, Any]:
+     return {
+diff --git a/src/latent_landscapes/differentiable_likelihood.py b/src/latent_landscapes/differentiable_likelihood.py
+index fabb8a0..962ec29 100644
+--- a/src/latent_landscapes/differentiable_likelihood.py
++++ b/src/latent_landscapes/differentiable_likelihood.py
+@@ -295,6 +295,9 @@ class DifferentiableSiteLikelihood:
+         }
+         self._last_eta: FloatArray | None = None
+         self._last_result: tuple[FloatArray, FloatArray, FloatArray, FloatArray] | None = None
++        self._bound_terms: (
++            tuple[FloatArray, FloatArray, FloatArray, FloatArray, FloatArray] | None
++        ) = None
+ 
+     def _evaluate_series_site(
+         self,
+@@ -672,6 +675,61 @@ class DifferentiableSiteLikelihood:
+         self.stats["max_observed_x"] = max(float(self.stats["max_observed_x"]), maximum_x)
+         return result
+ 
++    def _upper_bound_terms(
++        self,
++    ) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray, FloatArray]:
++        if self._bound_terms is None:
++            observations = self._observations
++            knots = np.asarray(
++                (observations.cohort_start, *observations.prey_times), dtype=np.float64
++            )
++            edges = np.asarray((*likelihood.DEFAULT_PREDATOR_TIMES, math.inf), dtype=np.float64)
++            later = np.zeros((len(knots), len(edges)), dtype=np.float64)
++            finite = np.isfinite(edges)
++            later[:, finite] = np.maximum(knots[:, None] - edges[None, finite], 0.0)
++            exposure = knots[:, None] - observations.cohort_start + (self.effect - 1.0) * later
++            widths = np.diff(knots)
++            with np.errstate(divide="ignore"):
++                base = np.log(np.asarray(self._bank.category_mass, dtype=np.float64))
++            base = base + self._log_predator
++            events = np.where(widths[None, :] > 0.0, self._log_events, -math.inf)
++            alive = np.asarray(self._log_alive, dtype=np.float64)
++            self._bound_terms = (base, events, alive, exposure, np.maximum(widths, 0.0))
++        return self._bound_terms
++
++    def log_upper_bound(self, eta: NDArray[Any]) -> FloatArray:
++        """Return an upper bound on every site log likelihood at ``eta``.
++
++        Draws in arrival category c arrive no later than its upper survey edge,
++        so every exposure is at least its value at that edge and each loss
++        interval's exposure increment is at most ``effect`` times its width.
++        The predator term is constant within a category. The bound uses the
++        category masses only and is valid for both evaluation paths.
++        """
++        point = np.asarray(eta, dtype=np.float64)
++        if point.shape != (len(self.site_ids),) or not np.isfinite(point).all():
++            raise ValueError("eta must be finite with one value per site")
++        with np.errstate(over="ignore"):
++            hazards = np.exp(point)
++        if not np.isfinite(hazards).all() or not np.all(hazards > 0.0):
++            raise LikelihoodDomainError("eta implies a nonfinite or zero site hazard")
++        base, events, alive, exposure, widths = self._upper_bound_terms()
++        occasions = len(widths)
++        with np.errstate(divide="ignore", over="ignore"):
++            loss = np.log(-np.expm1(-(hazards[:, None] * (self.effect * widths)[None, :])))
++            lost = (
++                base[:, :, None]
++                + events[:, None, :]
++                - hazards[:, None, None] * exposure[:occasions, :].T[None, :, :]
++                + loss[:, None, :]
++            )
++            alive_terms = base + alive[:, None] - hazards[:, None] * exposure[occasions, :][None, :]
++            terms = np.concatenate((lost.reshape(len(point), -1), alive_terms), axis=1)
++            result = np.asarray(logsumexp(terms, axis=1), dtype=np.float64)
++        if np.isnan(result).any() or np.isposinf(result).any():
++            raise FloatingPointError("site likelihood upper bound is undefined")
++        return result
++
+     def evaluate(
+         self, eta: NDArray[Any]
+     ) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray]:
+diff --git a/src/latent_landscapes/spatial_profile.py b/src/latent_landscapes/spatial_profile.py
+index b5b9a30..52067b4 100644
+--- a/src/latent_landscapes/spatial_profile.py
++++ b/src/latent_landscapes/spatial_profile.py
+@@ -224,6 +224,7 @@ class ModeBranchResult:
+     terminal_reason: str
+     invalid_trial_rejections: int
+     detail: str = ""
++    screened_trial_rejections: int = 0
+ 
+     @property
+     def success(self) -> bool:
+@@ -276,6 +277,45 @@ class ProfileFit:
+     elapsed_seconds: float
+ 
+ 
++def _certainly_rejected(
++    curves: Any,
++    eta: FloatArray,
++    candidate: FloatArray,
++    precision: FloatArray,
++    value: float,
++    predicted: float,
++    near_roundoff: bool,
++    resolution: float,
++) -> bool:
++    """Return True only when the inner trial test must reject ``candidate``.
++
++    Without a positive prediction or the near-roundoff rule the trial is
++    rejected whatever its value. Otherwise the evaluator's site upper bounds
++    bound the trial objective, and a relative margin far above rounding error
++    must separate that bound from every acceptance threshold. Any failure to
++    form the bound defers to the ordinary evaluation.
++    """
++    if predicted <= 0.0 and not near_roundoff:
++        return True
++    bound = getattr(curves, "log_upper_bound", None)
++    if bound is None:
++        return False
++    try:
++        with np.errstate(over="ignore", invalid="ignore"):
++            upper = np.asarray(bound(eta), dtype=np.float64)
++            quadratic = float(candidate @ precision @ candidate)
++            objective = float(np.sum(upper) - 0.5 * quadratic)
++            margin = 1e-6 * (1.0 + abs(value) + float(np.sum(np.abs(upper))) + abs(quadratic))
++    except (CurveDomainError, FloatingPointError, ValueError):
++        return False
++    if not (math.isfinite(objective) and math.isfinite(margin)):
++        return False
++    ceiling = objective + margin
++    if predicted > 0.0 and not ceiling < value + 1e-4 * predicted:
++        return False
++    return not near_roundoff or ceiling < value - resolution
++
++
+ def _floored_eigenvalues(eigenvalues: FloatArray) -> tuple[FloatArray, FloatArray]:
+     """Smoothly floor positive eigenvalues: f(x) = (x + tau exp(-x / tau)) / f1.
+ 
+@@ -575,7 +615,7 @@ class SpatialProfileCriterion:
+         upper = curves.numerical_domain[1] - eta0 - 1e-10
+         u = np.clip(np.asarray(start, dtype=np.float64), lower, upper)
+         identity = self._identity
+-        evaluations, invalid_trials, iterations = 0, 0, 0
++        evaluations, invalid_trials, iterations, screened_trials = 0, 0, 0, 0
+         value, score_inf, step_inf, decrement = -math.inf, math.inf, math.inf, math.inf
+ 
+         def finish(reason: str, detail: str = "") -> ModeBranchResult:
+@@ -583,6 +623,9 @@ class SpatialProfileCriterion:
+             self.stats["mode_branch_invalid_trial_rejections"] = (
+                 int(self.stats["mode_branch_invalid_trial_rejections"]) + invalid_trials
+             )
++            self.stats["mode_branch_screened_trial_rejections"] = (
++                int(self.stats.get("mode_branch_screened_trial_rejections", 0)) + screened_trials
++            )
+             reason_key = f"mode_branch_termination_{reason.replace('-', '_')}"
+             self.stats[reason_key] = int(self.stats.get(reason_key, 0)) + 1
+             if reason == "converged":
+@@ -610,6 +653,7 @@ class SpatialProfileCriterion:
+                 reason,
+                 invalid_trials,
+                 detail,
++                screened_trials,
+             )
+ 
+         try:
+@@ -653,25 +697,35 @@ class SpatialProfileCriterion:
+             candidate = u + step
+             ratio = -1.0
+             if np.all(candidate > lower) and np.all(candidate < upper):
+-                try:
+-                    evaluations += 1
+-                    c_ell, c_score, c_curvature, _ = curves.evaluate(eta0 + candidate)
+-                except (CurveDomainError, FloatingPointError, ValueError):
+-                    invalid_trials += 1
++                resolution = 64.0 * np.finfo(np.float64).eps * max(1.0, abs(value))
++                near_roundoff = bool(
++                    damping == 0.0 and positive_definite and predicted <= resolution
++                )
++                if _certainly_rejected(
++                    curves,
++                    eta0 + candidate,
++                    candidate,
++                    precision,
++                    value,
++                    predicted,
++                    near_roundoff,
++                    resolution,
++                ):
++                    screened_trials += 1
+                 else:
+-                    c_value = float(np.sum(c_ell) - 0.5 * candidate @ precision @ candidate)
+-                    if predicted > 0.0:
+-                        ratio = (c_value - value) / predicted
+-                    resolution = 64.0 * np.finfo(np.float64).eps * max(1.0, abs(value))
+-                    if (
+-                        damping == 0.0
+-                        and positive_definite
+-                        and predicted <= resolution
+-                        and c_value >= value - resolution
+-                    ):
+-                        # Below resolution, take the full Newton step and let
+-                        # the unchanged strict test decide at the next iterate.
+-                        ratio = 1.0
++                    try:
++                        evaluations += 1
++                        c_ell, c_score, c_curvature, _ = curves.evaluate(eta0 + candidate)
++                    except (CurveDomainError, FloatingPointError, ValueError):
++                        invalid_trials += 1
++                    else:
++                        c_value = float(np.sum(c_ell) - 0.5 * candidate @ precision @ candidate)
++                        if predicted > 0.0:
++                            ratio = (c_value - value) / predicted
++                        if near_roundoff and c_value >= value - resolution:
++                            # Below resolution, take the full Newton step and let
++                            # the unchanged strict test decide at the next iterate.
++                            ratio = 1.0
+             else:
+                 invalid_trials += 1
+             iterations = iteration + 1
+diff --git a/tests/test_differentiable_likelihood.py b/tests/test_differentiable_likelihood.py
+index 34e18e2..7fa3b61 100644
+--- a/tests/test_differentiable_likelihood.py
++++ b/tests/test_differentiable_likelihood.py
+@@ -329,3 +329,31 @@ def test_factory_rejects_mismatched_sites_multiple_histories_and_invalid_effect(
+         prepare_site_likelihood(multiple, bank, 3.0)
+     with pytest.raises(ValueError, match="at least one"):
+         prepare_site_likelihood(observations, bank, 0.99)
++
++
++@pytest.mark.parametrize("effect", [1.0, 3.0, 30.0])
++@pytest.mark.parametrize("force_exact", [False, True])
++def test_log_upper_bound_dominates_both_evaluation_paths(effect: float, force_exact: bool) -> None:
++    bank, observations = _fixture()
++    if force_exact:
++        bank = replace(bank, max_x=0.0)
++    evaluator = prepare_site_likelihood(observations, bank, effect, detection_sd=0.11)
++    rng = np.random.default_rng(20261201)
++    points = [np.full(3, value) for value in np.linspace(-12.0, 12.0, 49)]
++    points += [rng.uniform(-12.0, 12.0, size=3) for _ in range(200)]
++    for eta in points:
++        try:
++            value = evaluator.evaluate(eta)[0]
++        except FloatingPointError:
++            continue
++        upper = evaluator.log_upper_bound(eta)
++        assert np.all(upper >= value - 4.0 * np.finfo(float).eps * np.maximum(1.0, np.abs(value)))
++
++
++def test_log_upper_bound_rejects_nonfinite_hazards() -> None:
++    bank, observations = _fixture()
++    evaluator = prepare_site_likelihood(observations, bank, 3.0)
++    with pytest.raises(LikelihoodDomainError):
++        evaluator.log_upper_bound(np.asarray((800.0, -5.0, -5.0)))
++    with pytest.raises(ValueError):
++        evaluator.log_upper_bound(np.asarray((math.nan, -5.0, -5.0)))
+diff --git a/tests/test_spatial_profile.py b/tests/test_spatial_profile.py
+index 9433f1f..df56b82 100644
+--- a/tests/test_spatial_profile.py
++++ b/tests/test_spatial_profile.py
+@@ -831,3 +831,50 @@ def test_direct_evaluator_removes_only_interpolation_domain_constraints() -> Non
+     numerical = np.array([_central_difference(value, point, i) for i in range(3)])
+     np.testing.assert_allclose(result.criterion_gradient[:3], numerical, atol=1e-7, rtol=1e-6)
+     assert criterion.stats["curve_builds"] == 1
++
++
++def test_screened_trials_leave_every_inner_decision_unchanged(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    from latent_landscapes.differentiable_likelihood import prepare_site_likelihood
++
++    ids = ("site-a", "site-b", "site-c")
++    arrivals = np.random.default_rng(20261201).uniform(0.0, 85.0, size=(257, 3))
++    prey = np.zeros((1, 3, 13), dtype=np.int64)
++    prey[0, 0, :4] = (2, 1, 2, 1)
++    prey[0, 1, :7] = (1, 0, 2, 0, 1, 1, 0)
++    prey[0, 2, :10] = (2, 2, 1, 2, 1, 0, 2, 1, 1, 0)
++    predator = np.asarray(
++        [[[1, 0, 2, 1, 0, 2], [0, 1, 0, 2, 1, 0], [2, 0, 1, 1, 0, 2]]], dtype=np.int64
++    )
++    observations = likelihood.prepare_observations(prey, predator, ids, [True, True, True])
++    bank = likelihood.compress_bank(arrivals, observations.site_ids, series_order=48)
++    criterion = _criterion(3)
++    covariance = np.exp(-np.abs(np.arange(3)[:, None] - np.arange(3)[None, :]) / 1.7)
++    cases = []
++    for effect in (3.0, 30.0):
++        for detection_sd in (0.0, 0.11):
++            curves = prepare_site_likelihood(observations, bank, effect, detection_sd=detection_sd)
++            for sigma in (0.05, 0.6, 3.0):
++                precision = np.linalg.inv(covariance) / sigma**2
++                for eta0 in (-6.0, -3.0, -1.0):
++                    for start in (np.zeros(3), np.array([4.0, -3.0, 6.0])):
++                        cases.append((np.full(3, eta0), precision, curves, start))
++
++    def run() -> list[Any]:
++        return [criterion._mode_branch(*case) for case in cases]
++
++    screened = run()
++    monkeypatch.setattr(spatial_profile, "_certainly_rejected", lambda *args: False)
++    frozen = run()
++    assert sum(branch.screened_trial_rejections for branch in screened) > 0
++    for new, old in zip(screened, frozen, strict=True):
++        assert np.array_equal(new.u, old.u)
++        assert (new.value, new.score_inf, new.step_inf, new.decrement) == (
++            old.value,
++            old.score_inf,
++            old.step_inf,
++            old.decrement,
++        ) or (math.isnan(new.score_inf) and math.isnan(old.score_inf))
++        assert (new.iterations, new.terminal_reason) == (old.iterations, old.terminal_reason)
++        assert new.evaluations + new.screened_trial_rejections >= old.evaluations
