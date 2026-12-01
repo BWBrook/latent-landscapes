@@ -6,13 +6,13 @@ This is Claude's review of board message 4269, written on 1 December 2026. Z (`7
 
 U⁺ = U + τ must dominate the frozen evaluator's **computed** value, on every path that the check or the solver can call. The check compares U with fl(ℓ), and the solver's decisions read fl(ℓ) as well. So τ must cover the frozen path's rounding plus the bound's own rounding. To first order, the requirement is
 
-τ ≥ ε (138 |U| + 2,743),   ε = 2⁻⁵².
+τ ≥ ε (140 |U| + 2,751),   ε = 2⁻⁵².
 
 The value-only raw path governs this, because it rounds 221 times at the scale of log N. The recommended allowance is
 
 τ = 2⁻³⁶ (1 + |U|) = 65,536 ε (1 + |U|).
 
-That is 24 times the absolute requirement, 475 times the relative one, and 7,700 times the largest shortfall observed in 887434 (8.5ε). U = −∞ stays −∞.
+That is 24 times the absolute requirement, 468 times the relative one, and 7,700 times the largest shortfall observed in 887434 (8.5ε). U = −∞ stays −∞.
 
 ## Why the 4ε tolerance failed
 
@@ -23,11 +23,11 @@ Both raw paths compute an unnormalised log numerator A = log Σ e^t ≈ ℓ + lo
 - Each basic operation rounds to nearest with relative error at most u = ε/2.
 - Every library `exp`, `log`, `expm1` and `log1p`, from numpy or libm on any CPU, is allowed four ulps, a relative error of at most 4ε.
 - The analysis is first order: products of ε are dropped.
-- The domain is the registered design:
+- The domain is where the solver runs, not only the check grid:
   - N = 2¹⁷ + 7 draws, counting the pseudo-arrivals;
   - 7 arrival categories with upper edges 10, …, 60, ∞;
   - prey calendar −60 to 60 by 10, giving 12 positive intervals plus survival = 13 groups. Span over width is 12.
-  - h ∈ {1, 1.5, 2, 3, 5, 10, 20, 30}, so h − 1, hδ and every category exposure are exact;
+  - h ≥ 1 and otherwise arbitrary. `prepare_site_likelihood` enforces this, and the profile passes values off the check grid, such as 2.865. h − 1 is computed once and shared by the evaluator and the bound. The bound's category exposures then carry at most 1.5ε, and hδ at most 0.5ε; both are exact for the eight h on the check grid;
   - series order 192;
   - arrivals no earlier than the cohort start;
   - hazards at least 2⁻¹⁰⁰⁰ (see the guard below).
@@ -65,9 +65,9 @@ Applied through lemma 1 to the raw numerator, the term errors contribute at most
 | --- | --- | --- |
 | Full raw, `_evaluate_raw_site` | 13 `_mixture_summary` reductions over at most N draws: shift 5.9ε, `exp` 4ε, numpy pairwise sum 14ε, log of a total ≤ N 47ε, final add 0.5ε\|A\|. One reduction over 13 groups: 17.6ε + 0.5ε\|A\|. Then fl(A) − fl(log N): 47ε + 0.5ε\|ℓ\| | ε(13\|ℓ\| + 223) |
 | Value-only raw, `_raw_log_values` | 17 blocks × 13 groups = 221 scipy `logsumexp` reductions over at most 8,192 draws (57ε + 0.5ε\|A\|, weighted) and 221 sequential `logaddexp` steps on A, each at most ε(0.5(\|A\| + 0.37) + 5) by lemma 2. Then the same normalisation | ε(123\|ℓ\| + 2,635) |
-| Full series, `_evaluate_series_site` | At most 98 terms at the scale of ℓ. The transform log Σ_d m_d x^d/d! − x has weighted order ≤ x ≤ 5; then one `_mixture_summary` | ε(14.5\|ℓ\| + 165) |
-| Value-only series, `_series_log_values` | `einsum` over 193 orders in any summation order (96ε) and about 97 sequential `logaddexp` steps at the scale of ℓ | ε(62.5\|ℓ\| + 723) |
-| Bound U, `log_upper_bound` | 98 terms with exact exposures and exact hδ, one scipy `logsumexp`, stored masses within u | ε(15\|U\| + 108) |
+| Full series, `_evaluate_series_site` | At most 98 terms at the scale of ℓ. The transform log Σ_d m_d x^d/d! − x has weighted order ≤ x ≤ 5; then one `_mixture_summary` | ε(17\|ℓ\| + 177) |
+| Value-only series, `_series_log_values` | `einsum` over 193 orders in any summation order (96ε) and about 97 sequential `logaddexp` steps at the scale of ℓ | ε(65\|ℓ\| + 735) |
+| Bound U, `log_upper_bound` | 98 terms. Exposures and hδ are within 1.5ε and 0.5ε, exact on the check grid. One scipy `logsumexp`; stored masses within u | ε(16.5\|U\| + 116) |
 
 Series truncation needs no allowance. Every moment-series term is non-negative (mass ≥ moment), so truncation can only lower the series value. Overflow needs none either. E(a) ≥ E_c, and Δ exceeds hδ only by rounding, so a term that overflows to −∞ on the bound overflows on the frozen path too. A loss term saturates at 0 on both.
 
@@ -75,9 +75,9 @@ Series truncation needs no allowance. Every moment-series term is non-negative (
 
 Write s = U* − ℓ* ≥ 0 for the slack in real arithmetic. Then |ℓ*| ≤ |U*| + s, and
 
-U⁺ − fl(ℓ) ≥ τ + s − err_X(ℓ*) − err_U ≥ τ − ε(123|U| + 2,635) − ε(15|U| + 108) − s(1 − 123ε).
+U⁺ − fl(ℓ) ≥ τ + s − err_X(ℓ*) − err_U ≥ τ − ε(123|U| + 2,635) − ε(16.5|U| + 116) − s(1 − 123ε).
 
-The last term is non-positive. So τ = ε(138|U| + 2,743) suffices on the worst path, and the four-epsilon slack in the check is not needed.
+The last term is non-positive. So τ = ε(139.5|U| + 2,751) suffices on the worst path, and the four-epsilon slack in the check is not needed.
 
 The screen's soundness then rests on site-level dominance:
 - M covers the rounding of the frozen sum over at most 300 sites, about 300u·Σ|U| plus slack the bound already supplies, more than 10⁷ times over.
@@ -91,7 +91,7 @@ The screen's soundness then rests on site-level dominance:
 - 8.0ε on the forced raw path, ordinary inputs;
 - 8.5ε on the value-only tail fallbacks.
 
-The worst cases for those paths are about 330ε near ℓ = 0 for the full raw path and 2,743ε for the value-only raw path. The observed maxima are therefore 1/40 to 1/320 of the bound, consistent with rounding errors of random sign.
+The worst cases for those paths are about 340ε near ℓ = 0 for the full raw path and 2,751ε for the value-only raw path. The observed maxima are therefore 1/40 to 1/320 of the bound, consistent with rounding errors of random sign.
 
 ## Cost to the screen
 
