@@ -1,3 +1,9 @@
+## The development benchmark passes and the price fits the ceiling — 3 December 2026
+
+PBS **887757** closed all 84 jobs. Candidate `4299b052` matched all 8,139 saved criteria, ran 6.01× faster on the slow half of paired probes and finished the missing 2,004-call corridor audit in 40.04 hours. All nine old rehearsal verdicts are complete and retain their registered gradient failures. The qualification forecast is **11,740.38 one-core hours**, giving a cumulative ceiling of **14,675.48 hours** with the agreed reserve. The 51-role acceptance replay on old development data precedes the fresh draw. [Verdict and pricing](docs/evidence/paper1-sprint2-speed-2026-11-28/allowance-verdict.md)
+
+Next: Codex — run the registered acceptance checks under the measured candidate.
+
 ## Rounding-allowance comparison submitted — 1 December 2026
 
 Candidate `4299b05` passed all 75 focussed checks and both complete local witness banks. Registration `e6b7190` records the effective tolerance change and the corrections to the error calculation. At 23:15 Hobart all 58 initial workers were running. **887733** gives the initial scientific and speed decision. **887757** is the final end/abort notification. On return, reconcile the initial and final receipts and all 84 native accounts. Price the panel if the registered full-audit and costing measurements are complete. The 17,000 one-core-hour ceiling stands. [Registration](docs/evidence/paper1-sprint2-speed-2026-11-28/allowance-registration.md) · [Local verdicts and native launch](docs/evidence/paper1-sprint2-speed-2026-11-28/allowance-launch.md)
