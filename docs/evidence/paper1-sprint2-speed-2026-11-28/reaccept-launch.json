@@ -1,0 +1,24 @@
+{
+  "role_counts": {
+    "prep": 1,
+    "fit": 139,
+    "probes-plan": 1,
+    "probe": 24,
+    "close": 1
+  },
+  "checked_at": "2026-12-03T22:08:21.161122+11:00",
+  "states": {
+    "F": 1,
+    "H": 117,
+    "R": 48
+  },
+  "direct_fit_checkpoints": 48,
+  "credited_pricing_fits": 3,
+  "total_registered_roles": 51,
+  "native_prep": 889296,
+  "final_notification": 889462,
+  "maximum_reservation_core_seconds": 28206120,
+  "plan_sha256": "d80ff04421072e49391f6c8f391c3862d66570b6a243e0fca3970ea0054a57d9",
+  "native_status_sha256": "754d6c87bd098035c17b2eb248cf95a26122311c93c871ebabef40e9f461999a",
+  "native_starts_sha256": "ec798bd99cde78763057aa0ca6da1a783ffc5e8bd948f7af8b876d6bcca5264f"
+}

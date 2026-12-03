@@ -2,7 +2,9 @@
 
 PBS **887757** closed all 84 jobs. Candidate `4299b052` matched all 8,139 saved criteria, ran 6.01× faster on the slow half of paired probes and finished the missing 2,004-call corridor audit in 40.04 hours. All nine old rehearsal verdicts are complete and retain their registered gradient failures. The qualification forecast is **11,740.38 one-core hours**, giving a cumulative ceiling of **14,675.48 hours** with the agreed reserve. The 51-role acceptance replay on old development data precedes the fresh draw. [Verdict and pricing](docs/evidence/paper1-sprint2-speed-2026-11-28/allowance-verdict.md)
 
-Next: Codex — run the registered acceptance checks under the measured candidate.
+Native readiness job **889296** passed all diagnostic points and credited the three completed pricing fits. All 48 direct fits had started by 22:08 Hobart and written candidate checkpoints. The 24 probes feed final scorer **889462**, which has end and abort mail. At its notice, use the staged `reaccept-ops/control.sh status --terminal`, then reconcile the 51 fit receipts and 12,460 anchor comparisons. If the close reports a deferred third segment, use the documented continuation before reading a verdict. Reconcile the shared ledger before applying the measured ceiling to any fresh draw. [Acceptance launch](docs/evidence/paper1-sprint2-speed-2026-11-28/reaccept-launch.json)
+
+Next: Codex — reconcile the old-data acceptance replay when PBS 889462 finishes.
 
 ## Rounding-allowance comparison submitted — 1 December 2026
 
