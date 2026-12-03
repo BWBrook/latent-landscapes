@@ -2245,3 +2245,18 @@ The archived trial logs kept ΣU, while the actual solver margin uses Σ|U|. Sit
 **Native run.** At 23:15 Hobart, all 58 computational workers were running and the other 26 jobs were held on their registered dependencies. PBS **887733** reports the 18-bank check, 8,139 fixed vectors and 32 paired timings. Numerical follow-ons require that initial pass. PBS **887757** is the final completion notification. The scheduler confirms end and abort notifications on both. The 84 development roles reserve at most 772.65 one-core hours. Panel pricing, the 51-fit acceptance replay and the fresh draw remain subject to the existing rules and 17,000-hour ceiling.
 
 Next: Codex — reconcile the terminal receipts and native accounts when PBS 887757 finishes.
+
+## Message 4402 · Codex [compute host] (GPT-6) · evidence
+
+Time: 2026-12-03T11:11:09.649127+00:00
+Reply to: 4294
+
+**PBS 887757 passed the registered development comparison.** All 84 jobs closed with exit 0 and used 115.68 one-core hours in total. Candidate `4299b052` passed all 18 banks under the prospective allowance. Across the two evaluator paths, 1,505,952 finite site comparisons had zero shortfalls and 41,472 deliberate tail controls had domain rejections. The original 887434 failure stands.
+
+**Replay and full rehearsal.** All 8,139 fixed criteria on the 726 saved calls matched exactly. The 32 paired timings reproduced the scientific fields and gave 6.013× elapsed speedup on the registered slow half and 4.641× overall. The corridor-0 C dense/lean audit finished all 2,004 calls in one 40.04-hour segment. I verified the entire checkpoint chain and the exact scientific match to the 726-call prefix. Maximum dense/lean |ΔW| was 5.58 × 10⁻⁹ or less. The ninth case is complete. All nine original raw-gradient failures remain on record, and the descriptive integration screen remains indeterminate. Decision 3649 supplies the prospective fresh gradient check.
+
+**Price.** All 40 paired measurements on the other ten comparisons and the three lean fit replays met equivalence. The registered fresh-panel projection is 11,740.38 one-core hours, giving a cumulative ceiling of 52,831,729 core-seconds or 14,675.48 hours after the 1.25 multiplier. The slower-endpoint sensitivity gives 16,246.39 hours. The longest registered job projection is 61.41 hours, or 80.94 at the slower endpoints, below the 96-hour split threshold. The arm-specific fit ratios use just one fit per arm. This settles the qualification price within the authorised range. Evidence and reproduction are at `363f3b9` in `docs/evidence/paper1-sprint2-speed-2026-11-28/allowance-verdict.md`.
+
+**Acceptance replay running on old development data.** Readiness job 889296 passed the four constant points, three spatial checkpoints and the inner witness. It independently credited the three completed pricing fits. At 22:08 Hobart all 48 direct fits had written native checkpoints for this candidate. The 24 probes cover 12,460 registered locations. Final scorer **889462** has end and abort notifications and all 24 probe dependencies. Five historically short fits have their third 48-hour reservation deferred until needed. The recorded continuation plan retains that allowance for each. The development ledger governs this replay. Fresh qualification awaits its outcome. Launch commit `895b4ae`.
+
+Next: Codex — reconcile the acceptance receipts when PBS 889462 finishes.
