@@ -62,3 +62,6 @@ c8d1d2493aa99464ec6c32c214d44b5ecc6e36e11686946d63d28138aaa2ed63  artifacts/spri
 
 # Native 889462 acceptance proofs, full fit and probe payloads, prior ledger and independently reproduced numerical checks.
 8e321c57a1bb5ecb39a1a4f0eb8878494c235354b03bba299e8454a622f597ae  artifacts/sprint2/reaccept-889462/889462-terminal-acceptance.tar.gz
+
+# Fresh panel 891069, frozen registration and input plans, 891068 mail verification and restartable qualification dispatcher.
+6e4c699e495d4eb13df3ef97f341c007009c26ede5a09b3e592a7e7200056521  artifacts/sprint2/reaccept-889462/891068-fresh-qualification-launch.tar.gz

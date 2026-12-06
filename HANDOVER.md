@@ -1,3 +1,11 @@
+## Fresh qualification is running — 6 December 2026
+
+PBS **889462** passed the 51-fit development replay. All 12,460 comparisons matched the accepted 21 November result exactly. The two corridor-1 window-low arm B fits reproduced their registered envelope-guard failures. PBS **891069** then froze the 207-dataset panel on numerical source `4299b052`. The 18 bank workers and the first history workers started. The cumulative ceiling is **14,675.48 one-core hours**. [Acceptance](docs/evidence/paper1-sprint2-speed-2026-11-28/reaccept-verdict.md) · [Fresh panel and launch](docs/evidence/paper1-sprint2-fresh-qualification-2026-11-21/launch-6-december.md)
+
+PBS **891068** has the verified end/abort email for the final gate or an intervention. The dispatcher continues on the cluster after disconnection. Its runbook, frozen bank and history plans, receipts and tested restart command are in the launch archive listed in `docs/bulk-receipts.sha256`. At the notification, verify its outcome, reconcile the native accounts and primary score, and compute the two registered safeguard-yield analyses. Training and validation remain closed.
+
+Next: Codex — reconcile the fresh qualification when PBS 891068 reports.
+
 ## The development benchmark passes and the price fits the ceiling — 3 December 2026
 
 PBS **887757** closed all 84 jobs. Candidate `4299b052` matched all 8,139 saved criteria, ran 6.01× faster on the slow half of paired probes and finished the missing 2,004-call corridor audit in 40.04 hours. All nine old rehearsal verdicts are complete and retain their registered gradient failures. The qualification forecast is **11,740.38 one-core hours**, giving a cumulative ceiling of **14,675.48 hours** with the agreed reserve. The 51-role acceptance replay on old development data precedes the fresh draw. [Verdict and pricing](docs/evidence/paper1-sprint2-speed-2026-11-28/allowance-verdict.md)

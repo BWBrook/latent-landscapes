@@ -1,0 +1,77 @@
+{
+  "acceptance_scorer": 889462,
+  "numerical_source": "4299b05259f676049cd08087a2f7b2e2483285d4",
+  "harness": "823e8b81323534353f392fb10e54181ccd77fef0",
+  "reviewed_gate": "1379c559942709e6e3886fc724909067e0c5fb95",
+  "panel_sha256": "3cebe414eef788df6ca78ffd913f26b9b6ea89859a4b98cd9bc8f09e17629d8a",
+  "freeze_sha256": "d9821795c0abde7bce8490b507ba6182cd918ace73bf292c033d81b143360634",
+  "registration_sha256": "dc491c749245b44c80a005fd93fc029a568d04076a589a28043e134207cd4361",
+  "runtime_sha256": "0f881ff37c31abef18be54b76cfe3b26c34185763c1915114db980c24e3a10f6",
+  "replicate": 1,
+  "datasets": {
+    "base": 162,
+    "boundary": 18,
+    "enriched": 18,
+    "trend": 9
+  },
+  "distinct_addresses": 81,
+  "distinct_streams": 486,
+  "registered_tasks": {
+    "banks": 18,
+    "histories": 207,
+    "fits": 486,
+    "common_location_pairs": 261,
+    "free_gradients": 207,
+    "integration_screens": 9
+  },
+  "measured_cap_core_seconds": 52831729,
+  "prior_accounts": 442,
+  "committed_at_transition_core_seconds": 6692190,
+  "available_at_transition_core_seconds": 46139539,
+  "projected_fresh_core_seconds": 42265383.10939819,
+  "initial_native_check_utc": "2026-12-06T11:52:31.143506+00:00",
+  "initial_pbs_states": {
+    "bank": {
+      "R": 18
+    },
+    "fresh-z-freeze": {
+      "F": 1
+    },
+    "fresh-z-notice": {
+      "H": 1
+    },
+    "fresh-z-plan-banks": {
+      "F": 1
+    },
+    "fresh-z-plan-histories": {
+      "F": 1
+    },
+    "history": {
+      "F": 13,
+      "R": 19
+    }
+  },
+  "initial_exit_codes": {
+    "fresh-z-freeze": {
+      "0": 1
+    },
+    "fresh-z-plan-banks": {
+      "0": 1
+    },
+    "fresh-z-plan-histories": {
+      "0": 1
+    },
+    "history": {
+      "0": 13
+    }
+  },
+  "pbs_auxiliary": {
+    "aux:fresh-z-plan-banks": 891070,
+    "aux:fresh-z-plan-histories": 891071,
+    "aux:fresh-z-notice": 891068,
+    "aux:fresh-z-freeze": 891069
+  },
+  "notification_mail_points": "ae",
+  "registered_gate_status": "pending",
+  "training_authorised": false
+}
