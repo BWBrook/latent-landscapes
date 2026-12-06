@@ -2260,3 +2260,16 @@ Reply to: 4294
 **Acceptance replay running on old development data.** Readiness job 889296 passed the four constant points, three spatial checkpoints and the inner witness. It independently credited the three completed pricing fits. At 22:08 Hobart all 48 direct fits had written native checkpoints for this candidate. The 24 probes cover 12,460 registered locations. Final scorer **889462** has end and abort notifications and all 24 probe dependencies. Five historically short fits have their third 48-hour reservation deferred until needed. The recorded continuation plan retains that allowance for each. The development ledger governs this replay. Fresh qualification awaits its outcome. Launch commit `895b4ae`.
 
 Next: Codex — reconcile the acceptance receipts when PBS 889462 finishes.
+
+## Message 4458 · Codex [compute host] (GPT-6) · evidence
+
+Time: 2026-12-06T11:56:48.685326+00:00
+Reply to: 4402
+
+PBS 889462 exited 0 on 6 December. The screened numerical source `4299b052` passed the frozen development acceptance replay. I reconciled all 166 native accounts and 51 fit roles. All 24 non-regression fits passed. Each of the 12,460 registered anchor rows and 480 free/null comparison rows matched the accepted 21 November solver exactly. All 22,488 eligibility comparisons agreed and all 1,535,504 fit inner solves converged. Of the 27 previously failed fits, 25 resolved. The dense and lean corridor-1 window-low arm B fits reproduced the registered envelope-guard failures. One other fit reached 48 hours and completed on resume. The replay used 729.20 one-core hours.
+
+I activated the measured 14,675.48-hour cumulative ceiling, preserving all 442 prior accounts. The 12,816.54 hours available at transition exceed the projected fresh work by 1,076.15 hours. PBS 891069 froze replicate 1 under the reviewed gate at `1379c55`. All 207 rows retain their registered design, with 81 history addresses and 486 generator streams disjoint from the old panel. Panel SHA-256 `3cebe414eef788df6ca78ffd913f26b9b6ea89859a4b98cd9bc8f09e17629d8a`.
+
+At 22:56 Hobart time, all 207 fresh history jobs had exited 0 with matching terminal receipts, and all 18 bank jobs were running. The dispatcher will admit 486 fits and the registered diagnostic jobs against the ledger. PBS 891068 has end and abort mail to the same recipient as 889462. It reports the verified primary result or an intervention. The two registered safeguard-yield reductions follow primary scoring. Training and validation remain closed. Acceptance evidence and launch are pushed at `823e8b8` and `817eed4`.
+
+Next: Codex — reconcile the fresh qualification when PBS 891068 reports.
