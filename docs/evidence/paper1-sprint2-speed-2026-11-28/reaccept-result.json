@@ -1,0 +1,186 @@
+{
+  "pbs_scorer": 889462,
+  "pbs_exits": {
+    "0": 165,
+    "271": 1
+  },
+  "development_roles": 166,
+  "one_core_wall_seconds": 2625104,
+  "charged_core_seconds": 2625270,
+  "recovered_fit": {
+    "task": "fit-q-base-corridor-2-b100_anchor-mu0.004-h1-C-dense",
+    "segments": [
+      {
+        "pbs": "889339",
+        "exit": 271,
+        "wall_seconds": 172888
+      },
+      {
+        "pbs": "889387",
+        "exit": 0,
+        "wall_seconds": 12228
+      },
+      {
+        "pbs": "889430",
+        "exit": 0,
+        "wall_seconds": 12
+      }
+    ],
+    "productive_attempt": "attempt-0002"
+  },
+  "previous_ledger_cap_core_seconds": 32400000,
+  "previous_native_jobs": 442,
+  "outstanding_at_replay_close_core_seconds": 0,
+  "prior_committed_core_seconds": 6692190,
+  "measured_ceiling_core_seconds": 52831729,
+  "available_at_transition_core_seconds": 46139539,
+  "registered_forecast_core_seconds": 42265383.10939819,
+  "terminal_ledger_sha256": "162a5a3958160d7fb10e370e0009cd17a3699c59835042d8f8d7a4d5919f0d5a",
+  "returned_native_hashes_verified": 80,
+  "numerical": {
+    "source": "4299b05259f676049cd08087a2f7b2e2483285d4",
+    "selection_sha256": "099f28d9a45a8a4eb12b103ddaf23714ed3ced72120bb5c9184c9c75e514dfaf",
+    "role_plan_sha256": "df60fc4ac9a8ad5218adbb9337b074f9a60c8a95b60e5d37f1525522ca17372e",
+    "recomputed_direct_summary_sha256": "e0067dbbbd223e66f16a80b48e6607549a3579eaf759e58a70facd16b1887247",
+    "checked_native_join_sha256": "492e4a6e7226883f94b365939238997cdf2219232325e3a2e3fff961e85a7ce8",
+    "accepted": true,
+    "fit_outcomes_by_role": {
+      "nonregression": {
+        "resolved": 24
+      },
+      "development_failed": {
+        "resolved": 25,
+        "search_unresolved": 2
+      }
+    },
+    "remaining_envelope_guard_failures": {
+      "fit-q-base-corridor-1-window_low-mu0.001-h1-B-dense": {
+        "fixed_h": 22.222198691728167,
+        "ineligible_candidate_excesses": [
+          0.2305313583935913
+        ]
+      },
+      "fit-q-base-corridor-1-window_low-mu0.001-h1-B-lean": {
+        "fixed_h": 30.0,
+        "ineligible_candidate_excesses": [
+          0.23917726773788672,
+          0.23995901797161423
+        ]
+      }
+    },
+    "fit_inner_terminations": {
+      "converged": 1535504
+    },
+    "fit_iteration_counts": {
+      "1": 179874,
+      "2": 164960,
+      "3": 252586,
+      "4": 288833,
+      "5": 222221,
+      "6": 136947,
+      "7": 87608,
+      "8": 75793,
+      "9": 38095,
+      "10": 15462,
+      "11": 34628,
+      "12": 23874,
+      "13": 6702,
+      "14": 1150,
+      "15": 5376,
+      "16": 667,
+      "17": 138,
+      "18": 176,
+      "19": 66,
+      "20": 172,
+      "21": 61,
+      "22": 6,
+      "23": 81,
+      "24": 13,
+      "27": 1,
+      "29": 3,
+      "30": 4,
+      "31": 3,
+      "36": 2,
+      "37": 2
+    },
+    "fit_trial_rejections": {
+      "invalid_trial_rejections": 10213,
+      "screened_trial_rejections": 589819
+    },
+    "verified_anchors_by_view": {
+      "spatial.standard": 2411,
+      "spatial.tight": 2411,
+      "exposure": 3470,
+      "constant": 4168
+    },
+    "probe_checkpoint_hashes_bound_by_receipts": 12460,
+    "probe_checkpoints_individually_rehashed": false,
+    "numeric_check_counts": {
+      "criterion_free": 192,
+      "unchanged_required_eligibility": 22488,
+      "raw_positive_criterion_free": 48,
+      "criterion_null": 192,
+      "raw_positive_criterion_null": 48,
+      "profile_lr_at_null": 96,
+      "criterion_anchor": 22104,
+      "profile_lr_anchor": 22104,
+      "raw_positive_criterion_anchor": 4822,
+      "raw_positive_profile_lr_anchor": 4822
+    },
+    "worst_registered_comparisons": {
+      "criterion_free": {
+        "task_id": "fit-q-base-connected-1-matched_exposure-mu0.001-h1-A-exhaustive",
+        "location": "spatial.standard/free/envelope",
+        "signed_shift": 6.821210263296962e-13,
+        "absolute_shift": 6.821210263296962e-13,
+        "tolerance": 1e-06,
+        "baseline": -1855.1268293480173,
+        "candidate": -1855.1268293480166
+      },
+      "criterion_null": {
+        "task_id": "fit-q-base-corridor-0-constant-mu0.004-h1-C-independent_bank",
+        "location": "spatial.standard/null/envelope",
+        "signed_shift": -1.1632437235675752e-09,
+        "absolute_shift": 1.1632437235675752e-09,
+        "tolerance": 1e-06,
+        "baseline": -1676.7960526209158,
+        "candidate": -1676.796052622079
+      },
+      "profile_lr_at_null": {
+        "task_id": "fit-q-base-corridor-0-constant-mu0.004-h1-C-independent_bank",
+        "location": "spatial.standard/lr1",
+        "signed_shift": 2.3264874471351504e-09,
+        "absolute_shift": 2.3264874471351504e-09,
+        "tolerance": 0.001,
+        "baseline": 0.6230870930457968,
+        "candidate": 0.6230870953722842
+      },
+      "criterion_anchor": {
+        "task_id": "fit-q-boundary-corridor-0-b100_anchor-mu0.004-h25-A-dense",
+        "location": "spatial.standard/0x1.59b8c201ffd3fp+1/envelope",
+        "signed_shift": -1.5392288332805037e-08,
+        "absolute_shift": 1.5392288332805037e-08,
+        "tolerance": 1e-06,
+        "baseline": -1658.245005725356,
+        "candidate": -1658.2450057407482
+      },
+      "profile_lr_anchor": {
+        "task_id": "fit-q-boundary-corridor-0-b100_anchor-mu0.004-h25-A-dense",
+        "location": "spatial.standard/0x1.59b8c201ffd3fp+1/envelope",
+        "signed_shift": 3.0784576665610075e-08,
+        "absolute_shift": 3.0784576665610075e-08,
+        "tolerance": 0.001,
+        "baseline": 10.862139748061509,
+        "candidate": 10.862139778846085
+      }
+    },
+    "largest_absolute_criterion_delta": 1.5392288332805037e-08,
+    "largest_absolute_profile_lr_delta": 3.0784576665610075e-08,
+    "same_location_comparison_to_accepted_432bb6e": {
+      "free_null_rows_differing_from_21_november": 0,
+      "anchor_rows_differing_from_21_november": 0
+    },
+    "all_required_fit_and_probe_data_digests_bound_to_original_task_records": true,
+    "native_status_of_previously_credited_fits_verified_in_prep": 3
+  }
+}

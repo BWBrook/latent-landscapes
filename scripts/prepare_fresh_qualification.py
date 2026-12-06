@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 NUMERIC_BASE = "432bb6e56e672f9e57f2f7bc369546023b07662e"
-NUMERIC_CANDIDATE = "453739428d75bf3a456aebf48b282b5ebbd870ee"
+NUMERIC_CANDIDATE = "4299b05259f676049cd08087a2f7b2e2483285d4"
 REVIEWED_GATE = "1379c559942709e6e3886fc724909067e0c5fb95"
 ROOT = Path(__file__).resolve().parents[1]
 AUDIT = "scripts/audit_sprint2_pair.py"

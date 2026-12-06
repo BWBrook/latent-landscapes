@@ -284,6 +284,25 @@ def ledger(tmp_path):
 
 
 def test_activate_measured_ceiling_on_original_settled_ledger(ledger, tmp_path, monkeypatch):
+    old_source, new_source = "a" * 40, prep.NUMERIC_CANDIDATE
+    old_runtime = tmp_path / "runtime-old.json"
+    runtime_path = tmp_path / "runtime-new.json"
+    budget.save(old_runtime, {"source_commit": old_source, "sif_sha256": budget.SIF_SHA256})
+    runtime = {
+        **budget.read(old_runtime),
+        "source_commit": new_source,
+        "inherited_runtime_source": old_source,
+        "parent_runtime_receipt_sha256": budget.digest(old_runtime),
+    }
+    budget.save(runtime_path, runtime)
+    candidate = tmp_path / "candidate"
+    candidate.mkdir()
+
+    def git(*args):
+        assert args[:3] == ("git", "-C", str(candidate))
+        return new_source if args[3] == "rev-parse" else ""
+
+    monkeypatch.setattr(budget, "pbs", git)
     old = tmp_path / "original-controller.py"
     old.write_text("# frozen rehearsal controller")
     old_sha = budget.digest(old)
@@ -294,7 +313,8 @@ def test_activate_measured_ceiling_on_original_settled_ledger(ledger, tmp_path, 
         controller_sha256=old_sha,
         worker_sha256=budget.digest(budget.WORKER),
         panel_freeze=None,
-        runtime_receipt=None,
+        source_commit=old_source,
+        runtime_receipt={"path": str(old_runtime), "sha256": budget.digest(old_runtime)},
         external_evidence=None,
     )
     ledger["environment"]["LL_CONTROL"] = str(old)
@@ -308,6 +328,16 @@ def test_activate_measured_ceiling_on_original_settled_ledger(ledger, tmp_path, 
     ledger_path = tmp_path / "budget.json"
     score_path = tmp_path / "score.json"
     sizing_path = tmp_path / "sizing.json"
+    acceptance = tmp_path / "acceptance.json"
+    budget.save(
+        acceptance,
+        {
+            "z_source": new_source,
+            "all_51_terminal": True,
+            "all_nonregression_passed": True,
+            "all_remaining_failures_have_registered_explanation": True,
+        },
+    )
     score = {
         "all_required_evidence_complete": True,
         "screen_with_completed_draw_level": True,
@@ -315,12 +345,18 @@ def test_activate_measured_ceiling_on_original_settled_ledger(ledger, tmp_path, 
     }
     budget.save(score_path, score)
     sizing = {
+        "source_commit": new_source,
+        "acceptance": {"path": str(acceptance), "sha256": budget.digest(acceptance)},
         "projected_fresh_core_seconds": 12000 * 3600,
         "future_components_core_seconds": {"fits": 5000 * 3600, "pairs": 7000 * 3600},
         "requested_ceiling_core_seconds": 15000 * 3600,
         "ledger_ceiling_core_seconds": 15000 * 3600,
         "decision": "within_authorised_maximum",
-        "input_sha256": {"score": budget.digest(score_path), "ledger": budget.digest(ledger_path)},
+        "input_sha256": {
+            "score": budget.digest(score_path),
+            "ledger": budget.digest(ledger_path),
+            "runtime": budget.digest(runtime_path),
+        },
     }
     budget.save(sizing_path, sizing)
     with pytest.raises(ValueError, match="controller"):
@@ -328,18 +364,26 @@ def test_activate_measured_ceiling_on_original_settled_ledger(ledger, tmp_path, 
     previous = budget.load_ledger(tmp_path, for_sizing=True)
     budget.save(score_path, {**score, "all_required_evidence_complete": False})
     with pytest.raises(ValueError, match="nine complete"):
-        budget.set_ceiling(previous, sizing_path, score_path)
+        budget.set_ceiling(previous, sizing_path, score_path, candidate, runtime_path)
     assert budget.read(ledger_path) == ledger
     budget.save(score_path, score)
-    budget.set_ceiling(previous, sizing_path, score_path)
+    budget.save(runtime_path, {**runtime, "sif_sha256": "0" * 64})
+    with pytest.raises(ValueError, match="inherited runtime"):
+        budget.set_ceiling(previous, sizing_path, score_path, candidate, runtime_path)
+    assert budget.read(ledger_path) == ledger
+    budget.save(runtime_path, runtime)
+    budget.set_ceiling(previous, sizing_path, score_path, candidate, runtime_path)
     updated = budget.load_ledger(tmp_path)
     assert updated["cap_seconds"] == 15000 * 3600
     assert updated["jobs"] == ledger["jobs"] and budget.charged(updated) == budget.charged(ledger)
     assert updated["environment"]["LL_CONTROL"] == str(budget.SCRIPT)
+    assert updated["environment"]["LL_REPO"] == str(candidate)
+    assert updated["source_commit"] == new_source
+    assert updated["runtime_receipt"]["sha256"] == budget.digest(runtime_path)
     assert budget.summary(updated)["remaining_core_seconds"] == updated[
         "cap_seconds"
     ] - budget.charged(updated)
-    budget.set_ceiling(updated, sizing_path, score_path)
+    budget.set_ceiling(updated, sizing_path, score_path, candidate, runtime_path)
     assert budget.read(ledger_path) == updated
     assert (
         budget.measured_ceiling(
@@ -417,7 +461,11 @@ def test_native_terminal_single_run_refunds_but_ambiguous_keeps_full_charge(ledg
                 "Job_Owner": "fixture@fixture",
                 "Hold_Types": "u",
                 "Rerunable": False,
-                "Resource_List": {"ncpus": 1, "walltime": "01:00:00"},
+                "Resource_List": {
+                    "ncpus": 1,
+                    "walltime": "01:00:00",
+                    "select": args[args.index("-l") + 1],
+                },
             }
             return job
         assert args[0] == "qrls"

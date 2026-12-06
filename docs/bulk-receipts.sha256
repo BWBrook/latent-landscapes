@@ -59,3 +59,6 @@ c8d1d2493aa99464ec6c32c214d44b5ecc6e36e11686946d63d28138aaa2ed63  artifacts/spri
 
 # PBS 889462 old-development acceptance run, 48 native checkpoint identities, scheduler graph and continuation instructions.
 6776fbb8490fba4229a657d67a1d6d1fd9d952579873acbbe0ae5c3ef9090343  artifacts/sprint2/allowance-887757/889462-reaccept-launch.tar.gz
+
+# Native 889462 acceptance proofs, full fit and probe payloads, prior ledger and independently reproduced numerical checks.
+8e321c57a1bb5ecb39a1a4f0eb8878494c235354b03bba299e8454a622f597ae  artifacts/sprint2/reaccept-889462/889462-terminal-acceptance.tar.gz

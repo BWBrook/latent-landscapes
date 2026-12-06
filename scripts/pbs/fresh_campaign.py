@@ -246,9 +246,18 @@ def load_ledger(root: Path, *, for_sizing: bool = False) -> Json:
     return ledger
 
 
-def set_ceiling(ledger: Json, sizing_path: Path, score_path: Path) -> None:
+def set_ceiling(
+    ledger: Json, sizing_path: Path, score_path: Path, candidate: Path, runtime_path: Path
+) -> None:
+    candidate = candidate.resolve(strict=True)
+    runtime_ref = {"path": str(runtime_path.resolve()), "sha256": digest(runtime_path)}
     sizing_ref = {"path": str(sizing_path.resolve()), "sha256": digest(sizing_path)}
     if ledger.get("sizing") == sizing_ref:
+        if (
+            ledger["environment"]["LL_REPO"] != str(candidate)
+            or ledger["runtime_receipt"] != runtime_ref
+        ):
+            raise ValueError("existing measured ceiling binds a different candidate or runtime")
         return
     if ledger.get("sizing") or ledger["panel_freeze"] or ledger.get("accounting_fault"):
         raise ValueError("ceiling can only be set once on the unbound, reconciled ledger")
@@ -270,8 +279,42 @@ def set_ceiling(ledger: Json, sizing_path: Path, score_path: Path) -> None:
     ceiling = measured_ceiling(sizing)
     if charged(ledger) > ceiling:
         raise ValueError("new ceiling does not cover existing commitments")
-    ledger.update(cap_seconds=ceiling, sizing=sizing_ref, controller_sha256=digest(SCRIPT))
-    ledger["environment"]["LL_CONTROL"] = str(SCRIPT)
+    previous = read(Path(ledger["runtime_receipt"]["path"]))
+    source = sizing["source_commit"]
+    acceptance = Path(sizing["acceptance"]["path"])
+    if digest(acceptance) != sizing["acceptance"]["sha256"]:
+        raise ValueError("acceptance replay receipt changed")
+    outcome = read(acceptance)
+    if not (
+        outcome["z_source"] == source
+        and outcome["all_51_terminal"]
+        and outcome["all_nonregression_passed"]
+        and outcome["all_remaining_failures_have_registered_explanation"]
+    ):
+        raise ValueError("candidate did not pass the registered acceptance replay")
+    if (
+        previous["source_commit"] != ledger["source_commit"]
+        or runtime_ref["sha256"] != sizing["input_sha256"]["runtime"]
+        or read(runtime_path)
+        != {
+            **previous,
+            "source_commit": source,
+            "inherited_runtime_source": ledger["source_commit"],
+            "parent_runtime_receipt_sha256": ledger["runtime_receipt"]["sha256"],
+        }
+        or pbs("git", "-C", str(candidate), "rev-parse", "HEAD") != source
+        or pbs("git", "-C", str(candidate), "status", "--porcelain")
+    ):
+        raise ValueError("repaired candidate or inherited runtime differs")
+    pbs("git", "-C", str(candidate), "merge-base", "--is-ancestor", ledger["source_commit"], source)
+    ledger.update(
+        cap_seconds=ceiling,
+        sizing=sizing_ref,
+        controller_sha256=digest(SCRIPT),
+        runtime_receipt=runtime_ref,
+        source_commit=source,
+    )
+    ledger["environment"].update(LL_CONTROL=str(SCRIPT), LL_REPO=str(candidate))
     save(root / "budget.json", ledger)
 
 
@@ -323,6 +366,8 @@ def release(ledger: Json, root: Path, record: Json, job: str) -> None:
         raise ValueError("expected one non-array PBS identifier; leave the reservation held")
     row = native_records([job])[job]
     native_identity(ledger, record, row)
+    if "mpi_node=true" not in row["Resource_List"]["select"].lower().split(":"):
+        raise ValueError("qualification requires the measured CPU pool")
     if row["job_state"] != "H" or "u" not in row.get("Hold_Types", ""):
         raise ValueError("native job must still be held by its owner")
     record["job"], record["state"] = job, "held"
@@ -360,7 +405,7 @@ def reserve_and_submit(
         "-N",
         name,
         "-l",
-        f"select=1:ncpus=1:mem={memory}",
+        f"select=1:ncpus=1:mem={memory}:mpi_node=True",
         "-l",
         f"walltime={walltime(wall)}",
         "-m",
@@ -400,8 +445,8 @@ def reconcile(ledger: Json) -> None:
         if record["state"] in ("held", "released")
     }
     jobs = list(by_job)
-    for start in range(0, len(jobs), 100):
-        for job, row in native_records(jobs[start : start + 100]).items():
+    for start in range(0, len(jobs), 10):
+        for job, row in native_records(jobs[start : start + 10]).items():
             record = by_job[job]
             native_identity(ledger, record, row)
             if row["job_state"] != "F":
@@ -594,6 +639,8 @@ def main() -> int:
     ceiling = commands.add_parser("set-ceiling")
     ceiling.add_argument("--sizing", type=Path, required=True)
     ceiling.add_argument("--score", type=Path, required=True)
+    ceiling.add_argument("--candidate", type=Path, required=True)
+    ceiling.add_argument("--runtime-receipt", type=Path, required=True)
     submit = commands.add_parser("submit")
     submit.add_argument("--tasks", type=Path, required=True)
     submit.add_argument("--max-jobs", type=int, required=True)
@@ -630,7 +677,7 @@ def main() -> int:
         if args.command in ("submit", "submit-aux", "reconcile", "recover-held"):
             reconcile(ledger)
         if args.command == "set-ceiling":
-            set_ceiling(ledger, args.sizing, args.score)
+            set_ceiling(ledger, args.sizing, args.score, args.candidate, args.runtime_receipt)
         if args.command == "bind-panel":
             if not ledger.get("sizing"):
                 raise ValueError("set the measured qualification ceiling before binding the panel")
