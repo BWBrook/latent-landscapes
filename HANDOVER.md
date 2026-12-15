@@ -1,3 +1,11 @@
+## Qualification recovered after maintenance — 15 December 2026
+
+The shutdown stopped the dispatcher and 158 fits. All banks, histories and 79 terminal fit receipts survived. The changed kernel invalidated the old partial checkpoints. They are archived under their original task identities. Two early recovery attempts failed the identity check and count toward the three-attempt limit. At 15:43 Hobart time all 159 active first attempts had written search checkpoints. The registered ledger, frozen panel and completion notification **891068** remain in force. [Recovery and deviations](docs/evidence/paper1-sprint2-fresh-qualification-2026-11-21/maintenance-15-december.md)
+
+Use the 15 December recovery archive in `docs/bulk-receipts.sha256` for the working dispatcher command. The previous login-node modules fail on the replacement hardware. Reconcile the existing ledger on notification, verify the primary score and perform the two registered safeguard-yield reductions. Training and validation remain closed.
+
+Next: Codex — verify the interrupted cohort and reconcile the primary score when PBS 891068 reports.
+
 ## Fresh qualification is running — 6 December 2026
 
 PBS **889462** passed the 51-fit development replay. All 12,460 comparisons matched the accepted 21 November result exactly. The two corridor-1 window-low arm B fits reproduced their registered envelope-guard failures. PBS **891069** then froze the 207-dataset panel on numerical source `4299b052`. The 18 bank workers and the first history workers started. The cumulative ceiling is **14,675.48 one-core hours**. [Acceptance](docs/evidence/paper1-sprint2-speed-2026-11-28/reaccept-verdict.md) · [Fresh panel and launch](docs/evidence/paper1-sprint2-fresh-qualification-2026-11-21/launch-6-december.md)

@@ -1,0 +1,45 @@
+{
+  "available_core_seconds_before_production_restart": 43064303,
+  "banks": 18,
+  "cap_core_seconds": 52831729,
+  "earliest_implied_end_local": "2026-12-07T09:08:18",
+  "first_wave_running": 159,
+  "first_wave_with_search_progress": 159,
+  "fit_roles": 486,
+  "histories": 207,
+  "initial_fits": {
+    "interrupted": 158,
+    "resolved": 77,
+    "scientific_failure": 2,
+    "unstarted": 249
+  },
+  "interrupted_after_audit_began": 27,
+  "interrupted_roles": {
+    "dense": 74,
+    "exhaustive": 7,
+    "independent_bank": 13,
+    "lean": 64
+  },
+  "interrupted_wall_seconds": 1918436,
+  "latest_implied_end_local": "2026-12-07T09:12:24",
+  "native_interruption_code": -20,
+  "native_records_checked": 462,
+  "notification": 891068,
+  "notification_mail": "ae",
+  "numerical_commit": "4299b05259f676049cd08087a2f7b2e2483285d4",
+  "panel_freeze_sha256": "d9821795c0abde7bce8490b507ba6182cd918ace73bf292c033d81b143360634",
+  "preserved_audit_rows": 2529,
+  "preserved_checkpoint_manifest_sha256": "501247ba5a66f8790bc0f47fd4c5dc00929c4fbb49aaef52112fcf88e0eb9e3a",
+  "preserved_search_operations": 25031,
+  "production_restart_check_utc": "2026-12-15T04:43:00.010225+00:00",
+  "remaining_admissions_among_interrupted": {
+    "1": 2,
+    "2": 156
+  },
+  "retry_probe_charge_seconds": 69,
+  "second_attempts_before_remaining_first_attempts": [
+    891828,
+    891829
+  ],
+  "with_native_start": 154
+}

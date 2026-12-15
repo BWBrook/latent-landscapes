@@ -65,3 +65,6 @@ c8d1d2493aa99464ec6c32c214d44b5ecc6e36e11686946d63d28138aaa2ed63  artifacts/spri
 
 # Fresh panel 891069, frozen registration and input plans, 891068 mail verification and restartable qualification dispatcher.
 6e4c699e495d4eb13df3ef97f341c007009c26ede5a09b3e592a7e7200056521  artifacts/sprint2/reaccept-889462/891068-fresh-qualification-launch.tar.gz
+
+# December maintenance recovery, 158 interrupted task identities, native billing, checkpoint manifest and revised dispatcher command.
+aec548fa230899d16ce1c2d18f24a574642d50e22d15120c1ccd6890523dfbfc  artifacts/sprint2/reboot-20261215/891068-maintenance-recovery.tar.gz
