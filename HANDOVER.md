@@ -1,3 +1,11 @@
+## Six qualification fits resumed after node failures — 28 December 2026
+
+The fresh panel had 478 resolved fits, the same two terminal scientific failures on one base dataset and six interrupted fits. The dispatcher was absent after the 19 December reboot. The original dispatcher resumed only those six fits as PBS **920290–920295**. All six advanced from their verified checkpoints. The last two are on their third and final admissions. [Recovery, receipts and budget](docs/evidence/paper1-sprint2-fresh-qualification-2026-11-21/node-recovery-28-december.md)
+
+The pre-restart balance of 6,359.65 one-core hours is below the original 8,187.77-hour paired-audit projection. Retain the measured ceiling of 52,831,729 core-seconds. PBS **891068** still carries the verified completion or intervention mail. The private 28 December archive contains the verification scripts and dispatcher log. The 15 December runbook remains applicable if the login process disappears. Never replay a historical submission script.
+
+On notification, reconcile the six replacements and subsequent allocations, check for a resource stop, verify the primary score against the frozen index and run both registered safeguard-yield reductions. Training and validation remain closed.
+
 ## Qualification recovered after maintenance — 15 December 2026
 
 The shutdown stopped the dispatcher and 158 fits. All banks, histories and 79 terminal fit receipts survived. The changed kernel invalidated the old partial checkpoints. They are archived under their original task identities. Two early recovery attempts failed the identity check and count toward the three-attempt limit. At 15:43 Hobart time all 159 active first attempts had written search checkpoints. The registered ledger, frozen panel and completion notification **891068** remain in force. [Recovery and deviations](docs/evidence/paper1-sprint2-fresh-qualification-2026-11-21/maintenance-15-december.md)

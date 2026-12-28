@@ -1,0 +1,93 @@
+{
+  "available_before_restart_core_seconds": 22894746,
+  "before_restart": {
+    "affected_base_datasets": 1,
+    "banks": 18,
+    "fits": 486,
+    "histories": 207,
+    "interrupted": 6,
+    "previous_walltime_stops_since_resolved": 14,
+    "previously_interrupted_resolved": 156,
+    "resolved": 478,
+    "scientific_failures": 2
+  },
+  "checked_utc": "2026-12-28T07:33:03.466176+00:00",
+  "cumulative_cap_core_seconds": 52831729,
+  "dispatcher_lock_verified": true,
+  "fit_charges_before_restart_core_seconds": 22932550,
+  "initially_available_after_reservations_core_seconds": 21857226,
+  "jobs": [
+    {
+      "admission": 2,
+      "interrupted_job": 891920,
+      "replacement": 920290,
+      "rows_at_check": 97,
+      "rows_before": 41,
+      "stage": "search",
+      "status": "R"
+    },
+    {
+      "admission": 2,
+      "interrupted_job": 891921,
+      "replacement": 920291,
+      "rows_at_check": 103,
+      "rows_before": 47,
+      "stage": "search",
+      "status": "R"
+    },
+    {
+      "admission": 2,
+      "interrupted_job": 891922,
+      "replacement": 920292,
+      "rows_at_check": 78,
+      "rows_before": 41,
+      "stage": "search",
+      "status": "R"
+    },
+    {
+      "admission": 2,
+      "interrupted_job": 891923,
+      "replacement": 920293,
+      "rows_at_check": 92,
+      "rows_before": 45,
+      "stage": "search",
+      "status": "R"
+    },
+    {
+      "admission": 3,
+      "interrupted_job": 901798,
+      "replacement": 920294,
+      "rows_at_check": 112,
+      "rows_before": 111,
+      "stage": "audit",
+      "status": "R"
+    },
+    {
+      "admission": 3,
+      "interrupted_job": 912828,
+      "replacement": 920295,
+      "rows_at_check": 80,
+      "rows_before": 78,
+      "stage": "audit",
+      "status": "R"
+    }
+  ],
+  "native_records_checked": 889,
+  "notification": 891068,
+  "notification_mail": "ae",
+  "numerical_commit": "4299b05259f676049cd08087a2f7b2e2483285d4",
+  "original_fit_projection_hours": 3403.79,
+  "original_pair_projection_hours": {
+    "faster_endpoints": 6226.39,
+    "registered": 8187.77,
+    "slower_endpoints": 9444.5
+  },
+  "panel_freeze_sha256": "d9821795c0abde7bce8490b507ba6182cd918ace73bf292c033d81b143360634",
+  "preflight_utc": "2026-12-28T07:03:41.713640+00:00",
+  "recipient_verified": true,
+  "restart_utc": "2026-12-28T07:04:19.813560+00:00",
+  "retained_audit_rows": 189,
+  "retained_search_operations": 694,
+  "retained_unmetered_core_seconds": 1037520,
+  "verified_input_files": 174
+}

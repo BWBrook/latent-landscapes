@@ -68,3 +68,6 @@ c8d1d2493aa99464ec6c32c214d44b5ecc6e36e11686946d63d28138aaa2ed63  artifacts/spri
 
 # December maintenance recovery, 158 interrupted task identities, native billing, checkpoint manifest and revised dispatcher command.
 aec548fa230899d16ce1c2d18f24a574642d50e22d15120c1ccd6890523dfbfc  artifacts/sprint2/reboot-20261215/891068-maintenance-recovery.tar.gz
+
+# 28 December recovery of six qualification fits, native charges, checkpoint continuity and notification verification.
+2d59c4f1ff0c839c0ceb4983129082b360018d584aa2e04219bc8f06d806941b  artifacts/sprint2/check-20261228/891068-node-recovery.tar.gz
