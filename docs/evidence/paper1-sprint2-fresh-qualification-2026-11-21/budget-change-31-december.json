@@ -1,0 +1,90 @@
+{
+  "additional_interruptions": {
+    "920883": {
+      "accounted_seconds": 172920,
+      "pbs_exit": null,
+      "terminal_record_sha256": "bdec2a26d9a77ad350e524cfde108bb50dbc7d67db9d90151808dcc6a20c90dd",
+      "verified_calls": 1091
+    },
+    "920893": {
+      "accounted_seconds": 172920,
+      "pbs_exit": null,
+      "terminal_record_sha256": "54104377e4ba504eb7c703cec2ecb4a4ac3171df072ee9deb3a3efaab915c47c",
+      "verified_calls": 1202
+    }
+  },
+  "admission_sha256": "79ccec1f2239d07c47286439b19963891692897f71beda32ab9cdd80377a73ae",
+  "admissions": {
+    "actual": 49,
+    "all_claims_starts_and_progress_verified": true,
+    "old_capacity": 0,
+    "ordered_tasks_sha256": "ebfda3d05afed3d012a52348ecb5f2960006c1697f5653a63b76ae72e7eb4ec8",
+    "pbs_first": 921730,
+    "pbs_last": 921778,
+    "preview": 49,
+    "reservation_seconds_per_job": 172920
+  },
+  "amended_ledger_sha256": "14ec0e703501f5fcaa159297935d81cd83ae0446ac194b5d9dd2fdb6efd555bf",
+  "approval_sha256": "be3b37f6e4cbe666532ec07965c275cddd2f997ae9716a2c48117ab0c0982ea4",
+  "approved_increase_seconds": 8368271,
+  "checked_utc": "2026-12-31T08:05:30.653895+00:00",
+  "committed_at_change_seconds": 52666551,
+  "conservative_charges_retained": true,
+  "dispatcher_sha256": "af1cde33174529e5c9c8f144b9621608a16a3a99deb8e5ac440954190756ca62",
+  "forecast_ceiling_seconds": 52831729,
+  "installed_utc": "2026-12-31T07:58:20.768818+00:00",
+  "ledger": {
+    "accounting_fault": false,
+    "cap_core_seconds": 61200000,
+    "closeout_committed_core_seconds": 585,
+    "closeout_envelope_core_seconds": 43200,
+    "committed_core_seconds": 61139631,
+    "earmarked_external_core_seconds": 90000,
+    "jobs_by_state": {
+      "held": 1,
+      "released": 124,
+      "terminal": 1686
+    },
+    "outstanding_reserved_core_seconds": 21442500,
+    "panel_bound": true,
+    "remaining_core_seconds": 60369,
+    "settled_core_seconds": 39564516
+  },
+  "ledger_at_check_sha256": "10ca2572d7a4b7f4f6718de11bdff27356f27cf91f32ed2bb87ec1afbfa31bab",
+  "notice": {
+    "held": true,
+    "job": "891068",
+    "mail": "ae",
+    "recipient_verified": true
+  },
+  "pairs": {
+    "exhausted": 0,
+    "pending_inputs": 1,
+    "retry_prior_jobs": [
+      920757,
+      920787,
+      920789,
+      920791,
+      920852,
+      920861,
+      920862,
+      920882,
+      920883,
+      920893,
+      920957,
+      921192,
+      921409,
+      921416
+    ],
+    "running": 124,
+    "terminal": 118,
+    "waiting_first": 4,
+    "waiting_second": 14
+  },
+  "preserved_prior_jobs": 1762,
+  "prior_ledger_sha256": "e7fdc7f439e392537bf7ebd92d957f8c671f6a8eb932e7b4935c654185948606",
+  "schema": "sprint2-qualification-cap-change-v1",
+  "source_commit": "4299b05259f676049cd08087a2f7b2e2483285d4",
+  "training_authorised": false,
+  "validation_authorised": false
+}

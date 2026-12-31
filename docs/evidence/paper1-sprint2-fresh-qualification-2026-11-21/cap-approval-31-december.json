@@ -1,0 +1,23 @@
+{
+  "schema": "sprint2-fresh-cap-approval-v1",
+  "decision_date_hobart": "2026-12-31",
+  "authority": "Principal investigator approval after the 31 December interruption review",
+  "recovery_revision": "6146065e2148be1ce3d23e2991ecbd1875698ffe",
+  "scope": "Existing cumulative qualification ledger only, including all earlier charges and reservations",
+  "previous_cap_seconds": 52831729,
+  "cap_seconds": 61200000,
+  "earmarked_external_seconds": 90000,
+  "closeout_seconds": 43200,
+  "max_attempts_per_task": 3,
+  "source_commit": "4299b05259f676049cd08087a2f7b2e2483285d4",
+  "sizing_sha256": "064d9ede731b495fb4f2209213c2e58ff7276abce869523ccf8500acbc255c35",
+  "runtime_receipt_sha256": "0f881ff37c31abef18be54b76cfe3b26c34185763c1915114db980c24e3a10f6",
+  "panel_freeze_sha256": "d9821795c0abde7bce8490b507ba6182cd918ace73bf292c033d81b143360634",
+  "panel_sha256": "3cebe414eef788df6ca78ffd913f26b9b6ea89859a4b98cd9bc8f09e17629d8a",
+  "audit_plan_sha256": "6875c6d4e610c569e973641999e1824dc3190aebe7c7b63a83e63c7da495f6db",
+  "controller_sha256": "79870f9118f37dfd26db1d28bd88a1775c5df0348348f81d2dc235d66622a97a",
+  "worker_sha256": "9b756a39bd99c67630f6f1b3c58d3f735bbf94334170afd65c8bbc4851656938",
+  "prior_dispatcher_sha256": "bbadf88016d5f53e8397a92bc3457b20696c74b79ccd39162eb1e01ce1a7d339",
+  "training_authorised": false,
+  "validation_authorised": false
+}

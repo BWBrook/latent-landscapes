@@ -1,3 +1,11 @@
+## The 17,000-hour ceiling is live — 31 December 2026, 19:05 Hobart
+
+The principal investigator approved a cumulative ceiling of **61,200,000 one-core seconds** for this qualification. The switch preserved all 1,762 prior entries, the original sizing calculation, the 25-hour external debit and the 12-hour closeout reserve. PBS **921730–921778** started the 49 predicted first attempts in order. [Decision, accounting and worker checks](docs/evidence/paper1-sprint2-fresh-qualification-2026-11-21/budget-change-31-december.md)
+
+Two additional workers, **920883** and **920893**, had stopped before the change. Their 2,293 calls were backed up and verified. I cleared only the stale PBS records and confirmed that the dispatcher retained both full charges. At the check, 118 paired audits had terminal receipts, 124 were advancing, four awaited a first attempt and fourteen awaited a second. None of the fourteen had a replacement ID yet. One further pair remains blocked by the existing scientific failures.
+
+Use the 31 December admission module and dispatcher in the private budget archive for status and recovery. The original worker harness remains pinned. Check the live dispatcher lock, ledger and notice before intervention. Preserve the queue order and three-attempt limit. At the **891068** email, check the intervention or score, reconcile the ledger and verify the primary outcome and both registered safeguard analyses when available. Training and validation remain closed.
+
 ## Twelve paired audits await retry — 31 December 2026
 
 The 28 December restarts all resolved. The 486 fits now include 484 resolved and the same two scientific failures. PBS deleted eight paired audits on two nodes. Four further jobs on a third node had frozen counters for more than 18 hours and no worker locks at the check. I backed up and verified all 5,122 saved calls, cleared those four stale records and confirmed the original dispatcher retained all twelve tasks for second attempts. [Recovery evidence and timing sensitivity](docs/evidence/paper1-sprint2-fresh-qualification-2026-11-21/audit-recovery-31-december.md)
