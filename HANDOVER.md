@@ -1,3 +1,11 @@
+## Twelve paired audits await retry — 31 December 2026
+
+The 28 December restarts all resolved. The 486 fits now include 484 resolved and the same two scientific failures. PBS deleted eight paired audits on two nodes. Four further jobs on a third node had frozen counters for more than 18 hours and no worker locks at the check. I backed up and verified all 5,122 saved calls, cleared those four stale records and confirmed the original dispatcher retained all twelve tasks for second attempts. [Recovery evidence and timing sensitivity](docs/evidence/paper1-sprint2-fresh-qualification-2026-11-21/audit-recovery-31-december.md)
+
+At 15:13 Hobart time, 110 pairs had terminal receipts, 82 were running and 56 first attempts preceded the twelve retries. There were no replacement PBS IDs. All three cost scenarios exhausted the measured 52,831,729-second limit before the retries. A 17,000-hour comparison covered them in all three. The measured ceiling remains in force pending a separate budget decision. Preserve all recorded debits, the registered order, task identities and the three-attempt limit.
+
+PBS **891068** retains the verified completion or intervention notification. Check the live ledger, dispatcher lock and notice before any recovery. Do not replay the historical job deletions. Verify the primary score and the registered secondary analyses when available. Training and validation remain closed.
+
 ## Six qualification fits resumed after node failures — 28 December 2026
 
 The fresh panel had 478 resolved fits, the same two terminal scientific failures on one base dataset and six interrupted fits. The dispatcher was absent after the 19 December reboot. The original dispatcher resumed only those six fits as PBS **920290–920295**. All six advanced from their verified checkpoints. The last two are on their third and final admissions. [Recovery, receipts and budget](docs/evidence/paper1-sprint2-fresh-qualification-2026-11-21/node-recovery-28-december.md)

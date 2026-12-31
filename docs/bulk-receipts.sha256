@@ -71,3 +71,6 @@ aec548fa230899d16ce1c2d18f24a574642d50e22d15120c1ccd6890523dfbfc  artifacts/spri
 
 # 28 December recovery of six qualification fits, native charges, checkpoint continuity and notification verification.
 2d59c4f1ff0c839c0ceb4983129082b360018d584aa2e04219bc8f06d806941b  artifacts/sprint2/check-20261228/891068-node-recovery.tar.gz
+
+# 31 December paired-audit interruptions, journal backups, dispatcher reconciliation and cost projections.
+dcb9e7dec6ec9915ac16404a393746321b80b1b91e32c43744440b3395d83803  artifacts/sprint2/check-20261231/891068-audit-recovery.tar.gz

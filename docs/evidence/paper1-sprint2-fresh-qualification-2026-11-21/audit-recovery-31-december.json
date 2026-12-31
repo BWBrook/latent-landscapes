@@ -1,0 +1,174 @@
+{
+  "available_to_reserve_seconds": 66803,
+  "calls_outstanding_at_inventory": 266770,
+  "cap_seconds": 52831729,
+  "checked_calls": 5122,
+  "completed_gradients": 206,
+  "completed_integration_screens": 9,
+  "completed_pairs": 110,
+  "completed_pairs_by_arm": {
+    "A": 48,
+    "B": 54,
+    "C": 8
+  },
+  "first_attempts_ahead": 56,
+  "incidents": [
+    {
+      "exit_status": -20,
+      "job_numbers": [
+        920787,
+        920789,
+        920791,
+        920957
+      ],
+      "saved_calls": 178,
+      "time_local": "Wed Dec 30 07:01:05 2026",
+      "trigger": "PBS node deletion"
+    },
+    {
+      "exit_status": null,
+      "job_numbers": [
+        920757,
+        921192,
+        921409,
+        921416
+      ],
+      "saved_calls": 2241,
+      "time_local": "Wed Dec 30 20:40:20 2026",
+      "trigger": "stale PBS records"
+    },
+    {
+      "exit_status": -20,
+      "job_numbers": [
+        920852,
+        920861,
+        920862,
+        920882
+      ],
+      "saved_calls": 2703,
+      "time_local": "Thu Dec 31 02:57:51 2026",
+      "trigger": "PBS node deletion"
+    }
+  ],
+  "interrupted_charges_seconds": 2075040,
+  "numerical_source": "4299b05259f676049cd08087a2f7b2e2483285d4",
+  "panel_freeze_sha256": "d9821795c0abde7bce8490b507ba6182cd918ace73bf292c033d81b143360634",
+  "pbs_notification": {
+    "held": true,
+    "job": "891068",
+    "mail": "ae",
+    "recipient_verified": true
+  },
+  "performance_inventory_utc": "2026-12-31T04:13:43.351369+00:00",
+  "prerequisite_unavailable": 2,
+  "resolved": 484,
+  "resolved_28_december_restarts": 6,
+  "retry_positions_at_snapshot": [
+    {
+      "calls": 1751,
+      "position": 57,
+      "previous": "920757"
+    },
+    {
+      "calls": 41,
+      "position": 58,
+      "previous": "920787"
+    },
+    {
+      "calls": 59,
+      "position": 59,
+      "previous": "920789"
+    },
+    {
+      "calls": 57,
+      "position": 60,
+      "previous": "920791"
+    },
+    {
+      "calls": 702,
+      "position": 61,
+      "previous": "920852"
+    },
+    {
+      "calls": 629,
+      "position": 62,
+      "previous": "920861"
+    },
+    {
+      "calls": 646,
+      "position": 63,
+      "previous": "920862"
+    },
+    {
+      "calls": 726,
+      "position": 64,
+      "previous": "920882"
+    },
+    {
+      "calls": 21,
+      "position": 65,
+      "previous": "920957"
+    },
+    {
+      "calls": 449,
+      "position": 66,
+      "previous": "921192"
+    },
+    {
+      "calls": 36,
+      "position": 67,
+      "previous": "921409"
+    },
+    {
+      "calls": 5,
+      "position": 68,
+      "previous": "921416"
+    }
+  ],
+  "running_pairs": 82,
+  "scientific_failures": 2,
+  "seconds_per_admission": 172920,
+  "snapshot_utc": "2026-12-31T04:13:08.260587+00:00",
+  "timing_scenarios": {
+    "finishers": {
+      "current_limit": {
+        "interrupted_jobs_readmitted": 0,
+        "unfinished_pairs": 37
+      },
+      "illustrative_17000": {
+        "interrupted_jobs_readmitted": 12,
+        "unfinished_pairs": 0
+      },
+      "projected_cumulative_hours": 15093.07,
+      "remaining_hours": 2682.4,
+      "shortfall_hours": 417.59
+    },
+    "own": {
+      "current_limit": {
+        "interrupted_jobs_readmitted": 0,
+        "unfinished_pairs": 43
+      },
+      "illustrative_17000": {
+        "interrupted_jobs_readmitted": 12,
+        "unfinished_pairs": 0
+      },
+      "projected_cumulative_hours": 15517.41,
+      "remaining_hours": 3106.74,
+      "shortfall_hours": 841.93
+    },
+    "own_and_arms": {
+      "current_limit": {
+        "interrupted_jobs_readmitted": 0,
+        "unfinished_pairs": 47
+      },
+      "illustrative_17000": {
+        "interrupted_jobs_readmitted": 12,
+        "unfinished_pairs": 0
+      },
+      "projected_cumulative_hours": 15627.53,
+      "remaining_hours": 3216.86,
+      "shortfall_hours": 952.05
+    }
+  },
+  "upper_bound_additional_hours_at_snapshot": 2264.81
+}
